@@ -1,0 +1,192 @@
+package ir.intime.praytime.ui
+
+import android.annotation.SuppressLint
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.Priority
+import ir.intime.praytime.data.DataStoreSettingsRepository
+import ir.intime.praytime.data.calendar.PersianDigits
+import ir.intime.praytime.model.CalculationSettings
+import ir.intime.praytime.model.GeoLocation
+import ir.intime.praytime.model.IranianCity
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/**
+ * UI State for the SettingsScreen.
+ */
+data class SettingsUiState(
+    val location: GeoLocation,
+    val isAutoLocation: Boolean,
+    val settings: CalculationSettings,
+    val isLocating: Boolean = false,
+    val statusMessage: String? = null
+)
+
+/**
+ * ViewModel managing user preferences, city presets, GPS auto-detection,
+ * and astronomical angle calibration.
+ */
+class SettingsViewModel(
+    application: Application,
+    private val settingsRepository: DataStoreSettingsRepository = DataStoreSettingsRepository(application)
+) : AndroidViewModel(application) {
+
+    private val fusedLocationClient = LocationServices.getFusedLocationProviderClient(application)
+    private val _isLocating = MutableStateFlow(false)
+    private val _statusMessage = MutableStateFlow<String?>(null)
+
+    val uiState: StateFlow<SettingsUiState> = combine(
+        settingsRepository.locationFlow,
+        settingsRepository.isAutoLocationFlow,
+        settingsRepository.settingsFlow,
+        _isLocating,
+        _statusMessage
+    ) { location, isAutoLocation, settings, isLocating, statusMessage ->
+        SettingsUiState(
+            location = location,
+            isAutoLocation = isAutoLocation,
+            settings = settings,
+            isLocating = isLocating,
+            statusMessage = statusMessage
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = SettingsUiState(
+            location = GeoLocation.TEHRAN,
+            isAutoLocation = false,
+            settings = CalculationSettings()
+        )
+    )
+
+    fun selectCity(city: IranianCity) {
+        viewModelScope.launch {
+            settingsRepository.updateLocation(city.toGeoLocation())
+            settingsRepository.setAutoLocation(false)
+            _statusMessage.value = "شهر تغییر یافت به: ${city.persianName}"
+        }
+    }
+
+    fun setManualCoordinates(cityName: String, latText: String, lonText: String) {
+        viewModelScope.launch {
+            try {
+                val cleanLat = PersianDigits.toAscii(latText).trim().toDouble()
+                val cleanLon = PersianDigits.toAscii(lonText).trim().toDouble()
+
+                val newLocation = GeoLocation(
+                    latitude = cleanLat,
+                    longitude = cleanLon,
+                    cityName = cityName.ifBlank { "موقعیت سفارشی" }
+                )
+                settingsRepository.updateLocation(newLocation)
+                settingsRepository.setAutoLocation(false)
+                _statusMessage.value = "مختصات با موفقیت ذخیره شد."
+            } catch (e: Exception) {
+                _statusMessage.value = "خطا در قالب مختصات: لطفاً اعداد معتبر وارد کنید."
+            }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    fun requestGpsLocation() {
+        viewModelScope.launch {
+            _isLocating.value = true
+            _statusMessage.value = "در حال دریافت موقعیت از GPS..."
+            try {
+                fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
+                    .addOnSuccessListener { loc ->
+                        _isLocating.value = false
+                        if (loc != null) {
+                            viewModelScope.launch {
+                                val newLocation = GeoLocation(
+                                    latitude = loc.latitude,
+                                    longitude = loc.longitude,
+                                    altitude = loc.altitude,
+                                    cityName = "موقعیت فعلی (GPS)"
+                                )
+                                settingsRepository.updateLocation(newLocation)
+                                settingsRepository.setAutoLocation(true)
+                                _statusMessage.value = "موقعیت مکانی از GPS به‌روزرسانی شد."
+                            }
+                        } else {
+                            _statusMessage.value = "موقعیتی از GPS دریافت نشد."
+                        }
+                    }
+                    .addOnFailureListener {
+                        _isLocating.value = false
+                        _statusMessage.value = "خطا در دریافت موقعیت: ${it.localizedMessage}"
+                    }
+            } catch (e: Exception) {
+                _isLocating.value = false
+                _statusMessage.value = "خطا در دریافت GPS: ${e.localizedMessage}"
+            }
+        }
+    }
+
+    fun updateAngle(
+        imsak: Double? = null,
+        fajr: Double? = null,
+        sobh: Double? = null,
+        pfsbh: Double? = null,
+        maghreb: Double? = null,
+        esha: Double? = null
+    ) {
+        viewModelScope.launch {
+            val current = settingsRepository.getSettings()
+            val updated = current.copy(
+                imsakAngle = imsak ?: current.imsakAngle,
+                fajrAngle = fajr ?: current.fajrAngle,
+                sobhAngle = sobh ?: current.sobhAngle,
+                pfsbhAngle = pfsbh ?: current.pfsbhAngle,
+                maghrebAngle = maghreb ?: current.maghrebAngle,
+                eshaAngle = esha ?: current.eshaAngle
+            )
+            settingsRepository.updateSettings(updated)
+        }
+    }
+
+    fun setAsrShadowRatio(ratio: Double) {
+        viewModelScope.launch {
+            val current = settingsRepository.getSettings()
+            settingsRepository.updateSettings(current.copy(asrShadowRatio = ratio))
+        }
+    }
+
+    fun toggleIncludeSeconds(enabled: Boolean) {
+        viewModelScope.launch {
+            val current = settingsRepository.getSettings()
+            settingsRepository.updateSettings(current.copy(includeSeconds = enabled))
+        }
+    }
+
+    fun toggleRowVisibility(key: String) {
+        viewModelScope.launch {
+            val current = settingsRepository.getSettings()
+            val updatedKeys = if (key in current.visibleKeys) {
+                current.visibleKeys - key
+            } else {
+                current.visibleKeys + key
+            }
+            settingsRepository.updateSettings(current.copy(visibleKeys = updatedKeys))
+        }
+    }
+
+    fun resetToDefaults() {
+        viewModelScope.launch {
+            settingsRepository.resetToDefaults()
+            _statusMessage.value = "تنظیمات به حالت پیش‌فرض تهران بازنشانی شد."
+        }
+    }
+
+    fun clearStatusMessage() {
+        _statusMessage.value = null
+    }
+}

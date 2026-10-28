@@ -16,6 +16,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "praytime-widget"
 
+includeBuild("../../kotlin/praytime")
+
 include(":core-astro")
 include(":core-model")
 include(":core-data")

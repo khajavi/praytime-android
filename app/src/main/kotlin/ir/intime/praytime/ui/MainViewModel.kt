@@ -1,0 +1,106 @@
+package ir.intime.praytime.ui
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import ir.intime.praytime.data.DataStoreSettingsRepository
+import ir.intime.praytime.data.repository.PrayerTimesRepository
+import ir.intime.praytime.data.repository.PrayerTimesRepositoryImpl
+import ir.intime.praytime.model.CalculationSettings
+import ir.intime.praytime.model.GeoLocation
+import ir.intime.praytime.model.NextPrayerInfo
+import ir.intime.praytime.model.PrayerRow
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.ZoneId
+
+/**
+ * UI State for the companion app's MainScreen.
+ */
+data class MainUiState(
+    val selectedDate: LocalDate,
+    val isToday: Boolean,
+    val location: GeoLocation,
+    val prayerRows: List<PrayerRow>,
+    val nextPrayerInfo: NextPrayerInfo?
+)
+
+/**
+ * ViewModel managing main screen state, multi-day calendar navigation,
+ * and real-time live countdown timer.
+ */
+class MainViewModel(
+    application: Application,
+    private val repository: PrayerTimesRepository = PrayerTimesRepositoryImpl(),
+    private val settingsRepository: DataStoreSettingsRepository = DataStoreSettingsRepository(application)
+) : AndroidViewModel(application) {
+
+    private val zoneId = ZoneId.of("Asia/Tehran")
+    private val _selectedDate = MutableStateFlow(LocalDate.now(zoneId))
+    val selectedDate: StateFlow<LocalDate> = _selectedDate.asStateFlow()
+
+    private val _currentMillis = MutableStateFlow(System.currentTimeMillis())
+
+    init {
+        // Ticker to tick every second for smooth live countdown
+        viewModelScope.launch {
+            while (isActive) {
+                _currentMillis.value = System.currentTimeMillis()
+                delay(1000)
+            }
+        }
+    }
+
+    val uiState: StateFlow<MainUiState> = combine(
+        _selectedDate,
+        settingsRepository.locationFlow,
+        settingsRepository.settingsFlow,
+        _currentMillis
+    ) { date, location, settings, nowMillis ->
+        val today = LocalDate.now(zoneId)
+        val rows = repository.getPrayerTimesForDate(date, location, settings, nowMillis)
+        val nextInfo = if (date == today) {
+            repository.getNextPrayerInfo(location, settings, nowMillis)
+        } else {
+            null
+        }
+
+        MainUiState(
+            selectedDate = date,
+            isToday = (date == today),
+            location = location,
+            prayerRows = rows,
+            nextPrayerInfo = nextInfo
+        )
+    }.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = MainUiState(
+            selectedDate = LocalDate.now(zoneId),
+            isToday = true,
+            location = GeoLocation.TEHRAN,
+            prayerRows = emptyList(),
+            nextPrayerInfo = null
+        )
+    )
+
+    fun previousDay() {
+        _selectedDate.value = _selectedDate.value.minusDays(1)
+    }
+
+    fun today() {
+        _selectedDate.value = LocalDate.now(zoneId)
+    }
+
+    fun nextDay() {
+        _selectedDate.value = _selectedDate.value.plusDays(1)
+    }
+}

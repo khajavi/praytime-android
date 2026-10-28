@@ -1,5 +1,9 @@
 package ir.intime.praytime.astro
 
+import org.praytime.Astronomy
+import org.praytime.PrayTime
+import org.praytime.RoundingMode
+import org.praytime.TimeFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -152,6 +156,25 @@ class PrayTimeEngine(
                 RowKind.FIXED -> null
             }
         }
+    }
+
+    /**
+     * Instantiates a preconfigured [PrayTime] instance from the praytime-kt library
+     * (https://github.com/khajavi/praytime-kt) mirroring Kahoo's `_pt` factory function.
+     */
+    fun createPrayTime(
+        location: GeoLocation,
+        adjust: Map<String, Any>? = null
+    ): PrayTime {
+        val pt = PrayTime("Tehran")
+            .location(location.latitude, location.longitude)
+            .timezone(zoneId.id)
+            .round(RoundingMode.NONE)
+            .format(TimeFormat.FormatSec)
+        if (adjust != null) {
+            pt.adjust(adjust)
+        }
+        return pt
     }
 
     /**
