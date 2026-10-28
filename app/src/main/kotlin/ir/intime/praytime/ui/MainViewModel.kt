@@ -39,9 +39,15 @@ data class MainUiState(
  */
 class MainViewModel(
     application: Application,
-    private val repository: PrayerTimesRepository = PrayerTimesRepositoryImpl(),
-    private val settingsRepository: DataStoreSettingsRepository = DataStoreSettingsRepository(application)
+    private val repository: PrayerTimesRepository,
+    private val settingsRepository: DataStoreSettingsRepository
 ) : AndroidViewModel(application) {
+
+    constructor(application: Application) : this(
+        application,
+        PrayerTimesRepositoryImpl(),
+        DataStoreSettingsRepository(application)
+    )
 
     private val zoneId = ZoneId.of("Asia/Tehran")
     private val _selectedDate = MutableStateFlow(LocalDate.now(zoneId))

@@ -36,8 +36,13 @@ data class SettingsUiState(
  */
 class SettingsViewModel(
     application: Application,
-    private val settingsRepository: DataStoreSettingsRepository = DataStoreSettingsRepository(application)
+    private val settingsRepository: DataStoreSettingsRepository
 ) : AndroidViewModel(application) {
+
+    constructor(application: Application) : this(
+        application,
+        DataStoreSettingsRepository(application)
+    )
 
     private val fusedLocationClient = LocationServices.getFusedLocationProviderClient(application)
     private val _isLocating = MutableStateFlow(false)
