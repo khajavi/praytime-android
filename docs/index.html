@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="اپلیکیشن و ویجت اندروید اوقات شرعی ایران (استاندارد ۱۸ ردیفه intime.ir) با موتور محاسباتی praytime-kt، کاملاً آفلاین، راست‌به‌چپ و قابل سفارشی‌سازی." />
+  <meta name="theme-color" content="#0e1513" />
+  <title>اوقات شرعی این‌تایم | PrayTime Android</title>
+  <style>
+    :root {
+      --bg: #0e1513;
+      --surface: #141d1a;
+      --surface-2: #1a2522;
+      --border: rgba(115, 248, 229, 0.14);
+      --text: #e3e9e6;
+      --muted: #93a09c;
+      --primary: #53dbc9;
+      --primary-container: #005048;
+      --on-primary: #003731;
+      --accent: #ffba38;
+      --radius: 18px;
+      --max: 1080px;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f8f6;
+        --surface: #ffffff;
+        --surface-2: #edf4f1;
+        --border: rgba(0, 106, 96, 0.14);
+        --text: #151e1c;
+        --muted: #52615c;
+        --primary: #006a60;
+        --primary-container: #d2f3ec;
+        --on-primary: #ffffff;
+        --accent: #b36b00;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(900px 500px at 85% -10%, rgba(83, 219, 201, 0.14), transparent 60%),
+        radial-gradient(700px 420px at 10% 10%, rgba(255, 186, 56, 0.09), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: Vazirmatn, "Noto Sans Arabic", "Segoe UI", Tahoma, Roboto, system-ui, -apple-system, sans-serif;
+      line-height: 1.65;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Top Bar */
+    header.nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 64px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 17px;
+      color: var(--text);
+    }
+    .brand:hover { text-decoration: none; }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 14px;
+    }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--primary); text-decoration: none; }
+    .lang-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .lang-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 48px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--primary-container);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    h1 {
+      margin: 0 0 14px;
+      font-size: clamp(30px, 4.2vw, 44px);
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .lead {
+      margin: 0 0 28px;
+      color: var(--muted);
+      font-size: 17px;
+      max-width: 560px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 15px;
+      border: 1px solid var(--border);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: transparent;
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+    }
+    .meta-line {
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    /* Widget Preview Card */
+    .mockup-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .widget-card {
+      background: #0e1513;
+      color: #dee4e1;
+      border-radius: 20px;
+      border: 1px solid rgba(83, 219, 201, 0.22);
+      padding: 16px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+      direction: rtl;
+    }
+    .w-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .w-next {
+      color: #53dbc9;
+      font-weight: 800;
+      font-size: 18px;
+    }
+    .w-city {
+      color: #899390;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .w-refresh {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 24px;
+      border-radius: 8px;
+      background: #1a2220;
+      color: #899390;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .w-progress {
+      height: 4px;
+      border-radius: 99px;
+      background: #1a2220;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+    .w-progress > span {
+      display: block;
+      width: 68%;
+      height: 100%;
+      background: #53dbc9;
+      border-radius: 99px;
+    }
+    .w-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .w-tile {
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .w-tile.passed { color: #66736f; }
+    .w-tile.active { background: #005048; color: #73f8e5; }
+    .w-tile.next { background: #1f2b28; color: #ffba38; }
+    .w-tile .lbl { font-size: 12px; font-weight: 600; }
+    .w-tile .tm { font-size: 16px; font-weight: 800; margin-top: 2px; color: #dee4e1; }
+    .w-tile.passed .tm { color: #66736f; }
+    .w-tile.active .tm, .w-tile.next .tm { color: #ffffff; }
+
+    .w-minimal {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+    }
+    .w-minimal-title { font-weight: 700; font-size: 15px; color: #73f8e5; }
+    .w-minimal-sub { font-size: 12px; color: #ffba38; }
+    .w-minimal-time { font-size: 23px; font-weight: 800; color: #fff; }
+
+    /* Sections */
+    section { padding: 44px 0; }
+    section h2 {
+      margin: 0 0 8px;
+      font-size: 26px;
+    }
+    .sec-sub {
+      margin: 0 0 26px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--primary-container);
+      color: var(--primary);
+      font-size: 19px;
+      margin-bottom: 12px;
+    }
+    .card h3 {
+      margin: 0 0 6px;
+      font-size: 17px;
+    }
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* 18-row table */
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      min-width: 560px;
+    }
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: start;
+    }
+    tr:last-child td { border-bottom: none; }
+    th {
+      background: var(--surface-2);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      direction: ltr;
+      display: inline-block;
+    }
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+    .pill.primary {
+      background: var(--primary-container);
+      color: var(--primary);
+    }
+
+    /* Tech Stack */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    [data-lang="en"] { display: none; }
+    html[lang="en"] [data-lang="fa"] { display: none; }
+    html[lang="en"] [data-lang="en"] { display: revert; }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding-top: 40px; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .nav-links .hide-mobile { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#005048" />
+          <circle cx="16" cy="17" r="7" fill="#53dbc9" />
+          <circle cx="19" cy="14" r="6" fill="#005048" />
+          <circle cx="21" cy="10" r="1.6" fill="#ffba38" />
+        </svg>
+        <span data-lang="fa">اوقات شرعی این‌تایم</span>
+        <span data-lang="en">PrayTime Android</span>
+      </a>
+      <nav class="nav-links">
+        <a class="hide-mobile" href="#features">
+          <span data-lang="fa">ویژگی‌ها</span><span data-lang="en">Features</span>
+        </a>
+        <a class="hide-mobile" href="#rows">
+          <span data-lang="fa">جدول ۱۸ ردیفه</span><span data-lang="en">18-Row Standard</span>
+        </a>
+        <a class="hide-mobile" href="#stack">
+          <span data-lang="fa">معماری</span><span data-lang="en">Stack</span>
+        </a>
+        <button id="langToggle" class="lang-btn" type="button">English</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div>
+        <div class="badge">
+          <span data-lang="fa">آفلاین · راست‌به‌چپ · متن‌باز</span>
+          <span data-lang="en">Offline-First · RTL · Open Source</span>
+        </div>
+
+        <h1>
+          <span data-lang="fa">اوقات شرعی دقیق و ویجت صفحه‌اصلی اندروید</span>
+          <span data-lang="en">Accurate Islamic Prayer Times &amp; Android Widget</span>
+        </h1>
+
+        <p class="lead">
+          <span data-lang="fa">
+            بازآفرینی کامل جدول ۱۸ ردیفه <strong>intime.ir</strong> و دستور <code>/times</code> کاهو روی اندروید،
+            با موتور محاسباتی <a href="https://github.com/khajavi/praytime-kt">praytime-kt</a>،
+            نقشه تعاملی انتخاب مکان و ویجت‌های خوانا با انتخاب دلخواه ردیف‌ها.
+          </span>
+          <span data-lang="en">
+            An offline-first Android companion app and Jetpack Glance home-screen widget implementing
+            the <strong>intime.ir</strong> 18-row Iranian prayer times standard, powered by
+            <a href="https://github.com/khajavi/praytime-kt">praytime-kt</a>, with an interactive
+            Leaflet map picker and customizable widget rows.
+          </span>
+        </p>
+
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/khajavi/praytime-android/releases/latest">
+            <span data-lang="fa">دانلود APK</span>
+            <span data-lang="en">Download APK</span>
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/khajavi/praytime-android">
+            <span data-lang="fa">کد منبع در GitHub</span>
+            <span data-lang="en">View on GitHub</span>
+          </a>
+        </div>
+
+        <div class="meta-line">
+          <span>Android 8.0+ (API 26+)</span>
+          <span>Material 3 / Dynamic Color</span>
+          <span data-lang="fa">پشتیبانی از همه شهرها و مناطق زمانی</span>
+          <span data-lang="en">Global cities &amp; IANA timezones</span>
+        </div>
+      </div>
+
+      <!-- Widget Mockup -->
+      <div class="mockup-stack" aria-label="Widget preview">
+        <div class="widget-card">
+          <div class="w-header">
+            <div class="w-next">مغرب&nbsp;&nbsp;۱۷:۲۱</div>
+            <div class="w-city">
+              <span>نجف</span>
+              <span class="w-refresh">↻</span>
+            </div>
+          </div>
+          <div class="w-progress"><span></span></div>
+          <div class="w-grid">
+            <div class="w-tile passed"><div class="lbl">صبح</div><div class="tm">۰۵:۳۳</div></div>
+            <div class="w-tile passed"><div class="lbl">طلوع</div><div class="tm">۰۶:۵۹</div></div>
+            <div class="w-tile passed"><div class="lbl">ظهر</div><div class="tm">۱۲:۰۰</div></div>
+            <div class="w-tile active"><div class="lbl">غروب</div><div class="tm">۱۷:۰۲</div></div>
+            <div class="w-tile next"><div class="lbl">مغرب ●</div><div class="tm">۱۷:۲۱</div></div>
+            <div class="w-tile"><div class="lbl">نیمه‌شب</div><div class="tm">۲۳:۱۳</div></div>
+          </div>
+        </div>
+
+        <div class="widget-card w-minimal">
+          <div>
+            <div class="w-minimal-title">مغرب · نجف</div>
+            <div class="w-minimal-sub">۱۹ دقیقه مانده</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span class="w-minimal-time">۱۷:۲۱</span>
+            <span class="w-refresh">↻</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>
+        <span data-lang="fa">ویژگی‌های اصلی</span>
+        <span data-lang="en">Key Features</span>
+      </h2>
+      <p class="sec-sub">
+        <span data-lang="fa">طراحی شده برای دقت نجومی، خوانایی بالا و آزادی کامل در تنظیمات شرعی.</span>
+        <span data-lang="en">Built for astronomical precision, glanceable readability, and full jurisprudential customization.</span>
+      </p>
+
+      <div class="grid-3">
+        <article class="card">
+          <div class="card-icon">✦</div>
+          <h3>
+            <span data-lang="fa">جدول کامل ۱۸ ردیفه</span>
+            <span data-lang="en">Complete 18-Row Table</span>
+          </h3>
+          <p>
+            <span data-lang="fa">محاسبه دقیق امساک، اذان صبح، نماز صبح، پایان فضیلت صبح، طلوع، ظهر، پنج شاخص عصر، غروب، مغرب، عشاء، نیمه‌شب شرعی و انتهای زمان دعا.</span>
+            <span data-lang="en">Computes Imsak, Fajr, Sobh, Fajr fadila, Sunrise, Dhuhr, five Asr shadow ratios, Sunset, Maghrib, Isha, Shia midnight, and Doa time.</span>
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon">▦</div>
+          <h3>
+            <span data-lang="fa">ویجت قابل شخصی‌سازی</span>
+            <span data-lang="en">Customizable Widgets</span>
+          </h3>
+          <p>
+            <span data-lang="fa">سه اندازه ۴×۱، ۴×۲ و ۴×۴ با چیدمان راست‌به‌چپ واقعی. در تنظیمات انتخاب کنید کدام ردیف‌ها نمایش داده شوند؛ موارد کمتر یعنی فونت بزرگ‌تر.</span>
+            <span data-lang="en">Responsive 4×1, 4×2, and 4×4 Glance layouts in native RTL. Pick exactly which rows appear on the widget — fewer rows automatically use larger fonts.</span>
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon">⌖</div>
+          <h3>
+            <span data-lang="fa">نقشه تعاملی و منطقه زمانی هوشمند</span>
+            <span data-lang="en">Interactive Map &amp; Global Timezones</span>
+          </h3>
+          <p>
+            <span data-lang="fa">انتخاب موقعیت روی نقشه OpenStreetMap یا تصویر ماهواره‌ای، به همراه تشخیص خودکار نام فارسی شهر و منطقه زمانی IANA برای هر نقطه جهان.</span>
+            <span data-lang="en">Pick any spot on OpenStreetMap or Esri Satellite using vendored Leaflet, with automatic Persian place-name reverse geocoding and global IANA timezone resolution.</span>
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon">◷</div>
+          <h3>
+            <span data-lang="fa">محاسبه کاملاً آفلاین</span>
+            <span data-lang="en">Offline Astronomical Engine</span>
+          </h3>
+          <p>
+            <span data-lang="fa">مبتنی بر کتابخانه <a href="https://github.com/khajavi/praytime-kt">praytime-kt</a>، بدون نیاز به اینترنت یا سرور خارجی و با دقت ثانیه (<code>HH:mm:ss</code>).</span>
+            <span data-lang="en">Powered by <a href="https://github.com/khajavi/praytime-kt">praytime-kt</a> with zero network dependency for calculations and optional second-level precision.</span>
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon">⚙</div>
+          <h3>
+            <span data-lang="fa">سفارشی‌سازی زوایا و شاخص</span>
+            <span data-lang="en">Custom Angles &amp; Shadow Ratios</span>
+          </h3>
+          <p>
+            <span data-lang="fa">امکان تغییر زوایای انحطاط خورشید (امساک، صبح، نماز صبح، مغرب، عشاء)، نسبت سایه عصر و انتخاب نمایش ثانیه، منطبق بر نظر مرجع تقلید شما.</span>
+            <span data-lang="en">Tune twilight angles (Imsak, Fajr, Sobh, Maghrib, Isha), Asr shadow length ratios, seconds display, and visible rows independently for app and widget.</span>
+          </p>
+        </article>
+
+        <article class="card">
+          <div class="card-icon">↻</div>
+          <h3>
+            <span data-lang="fa">به‌روزرسانی دقیق در لحظه اذان</span>
+            <span data-lang="en">Exact Boundary Updates</span>
+          </h3>
+          <p>
+            <span data-lang="fa">با استفاده از <code>AlarmManager</code> دقیق و <code>WorkManager</code> نیمه‌شب، هایلایت ویجت بلافاصله پس از هر وقت شرعی جابه‌جا می‌شود.</span>
+            <span data-lang="en">Combines <code>AlarmManager</code> exact boundary alarms with <code>WorkManager</code> midnight rollover so widget highlights advance immediately at each prayer time.</span>
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="rows">
+      <h2>
+        <span data-lang="fa">استاندارد ۱۸ ردیفه پیش‌فرض</span>
+        <span data-lang="en">Default 18-Row Standard</span>
+      </h2>
+      <p class="sec-sub">
+        <span data-lang="fa">مقادیر پیش‌فرض مطابق استاندارد مؤسسه ژئوفیزیک دانشگاه تهران و سایت <code>intime.ir</code>. ردیف‌های علامت‌دار به‌صورت پیش‌فرض در ویجت فعال هستند.</span>
+        <span data-lang="en">Defaults match the University of Tehran Geophysics Institute and <code>intime.ir</code>. Highlighted rows are enabled by default on the widget.</span>
+      </p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th><span data-lang="fa">کلید</span><span data-lang="en">Key</span></th>
+              <th><span data-lang="fa">عنوان</span><span data-lang="en">Label</span></th>
+              <th><span data-lang="fa">روش / پارامتر</span><span data-lang="en">Formula / Default</span></th>
+              <th><span data-lang="fa">ویجت</span><span data-lang="en">Widget</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>1</td><td><span class="mono">imsak</span></td><td>امساک سحر</td><td><span class="mono">19.5°</span></td><td></td></tr>
+            <tr><td>2</td><td><span class="mono">fajr</span></td><td>اذان صبح</td><td><span class="mono">17.7°</span></td><td><span class="pill primary"><span data-lang="fa">پیش‌فرض</span><span data-lang="en">Default</span></span></td></tr>
+            <tr><td>3</td><td><span class="mono">sobh</span></td><td>نماز صبح</td><td><span class="mono">15.0°</span></td><td></td></tr>
+            <tr><td>4</td><td><span class="mono">pfsbh</span></td><td>پایان فضیلت صبح</td><td><span class="mono">12.0°</span></td><td></td></tr>
+            <tr><td>5</td><td><span class="mono">sunrise</span></td><td>طلوع آفتاب</td><td><span class="mono">0.833°</span> horizon</td><td><span class="pill primary"><span data-lang="fa">پیش‌فرض</span><span data-lang="en">Default</span></span></td></tr>
+            <tr><td>6</td><td><span class="mono">zohr</span></td><td>ظهر</td><td>Solar noon transit</td><td><span class="pill primary"><span data-lang="fa">پیش‌فرض</span><span data-lang="en">Default</span></span></td></tr>
+            <tr><td>7</td><td><span class="mono">asr27</span></td><td>۲ قدم</td><td><span class="mono">shadow = 2/7</span></td><td></td></tr>
+            <tr><td>8</td><td><span class="mono">asr47</span></td><td>۴ قدم</td><td><span class="mono">shadow = 4/7</span></td><td></td></tr>
+            <tr><td>9</td><td><span class="mono">asr67</span></td><td>۶ قدم</td><td><span class="mono">shadow = 6/7</span></td><td></td></tr>
+            <tr><td>10</td><td><span class="mono">asr1</span></td><td>مثل</td><td><span class="mono">shadow = 1.0</span></td><td></td></tr>
+            <tr><td>11</td><td><span class="mono">asr2</span></td><td>مثلین</td><td><span class="mono">shadow = 2.0</span></td><td></td></tr>
+            <tr><td>12</td><td><span class="mono">sunset</span></td><td>غروب آفتاب</td><td><span class="mono">0.833°</span> horizon</td><td><span class="pill primary"><span data-lang="fa">پیش‌فرض</span><span data-lang="en">Default</span></span></td></tr>
+            <tr><td>13</td><td><span class="mono">maghreb</span></td><td>مغرب</td><td><span class="mono">4.5°</span></td><td><span class="pill primary"><span data-lang="fa">پیش‌فرض</span><span data-lang="en">Default</span></span></td></tr>
+            <tr><td>14</td><td><span class="mono">esha</span></td><td>پایان فضیلت مغرب و شروع فضیلت عشاء</td><td><span class="mono">13.0°</span></td><td></td></tr>
+            <tr><td>15</td><td><span class="mono">pmghrb</span></td><td>پایان فضیلت مغرب برای مسافر</td><td><span class="mono">sunset + 1/4 night</span></td><td></td></tr>
+            <tr><td>16</td><td><span class="mono">pfesha</span></td><td>پایان فضیلت عشاء</td><td><span class="mono">sunset + 1/3 night</span></td><td></td></tr>
+            <tr><td>17</td><td><span class="mono">nimshab</span></td><td>نیمه‌شب</td><td><span class="mono">sunset + 1/2 night</span></td><td><span class="pill primary"><span data-lang="fa">پیش‌فرض</span><span data-lang="en">Default</span></span></td></tr>
+            <tr><td>18</td><td><span class="mono">doa</span></td><td>یک‌ششم نیمه‌دوم شب (انتهای زمان دعا)</td><td><span class="mono">sunset + 7/12 night</span></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="stack">
+      <h2>
+        <span data-lang="fa">معماری و فناوری‌ها</span>
+        <span data-lang="en">Architecture &amp; Tech Stack</span>
+      </h2>
+      <p class="sec-sub">
+        <span data-lang="fa">ماژولار با تفکیک دقیق لایه‌ها: <code>core-astro</code> · <code>core-model</code> · <code>core-data</code> · <code>core-ui</code> · <code>feature-widget</code> · <code>app</code>.</span>
+        <span data-lang="en">Clean multi-module layout: <code>core-astro</code> · <code>core-model</code> · <code>core-data</code> · <code>core-ui</code> · <code>feature-widget</code> · <code>app</code>.</span>
+      </p>
+      <div class="chips">
+        <span class="chip">Kotlin 2.1</span>
+        <span class="chip">Jetpack Compose</span>
+        <span class="chip">Jetpack Glance 1.1</span>
+        <span class="chip">Material 3</span>
+        <span class="chip">DataStore</span>
+        <span class="chip">WorkManager</span>
+        <span class="chip">AlarmManager</span>
+        <span class="chip"><a href="https://github.com/khajavi/praytime-kt">praytime-kt</a></span>
+        <span class="chip">Leaflet / OSM</span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <span data-lang="fa">الهام‌گرفته از استاندارد <strong>intime.ir</strong> و کتابخانه <strong>PrayTime</strong>.</span>
+        <span data-lang="en">Inspired by <strong>intime.ir</strong> and the <strong>PrayTime</strong> algorithm.</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/khajavi/praytime-android">praytime-android</a>
+        <a href="https://github.com/khajavi/praytime-kt">praytime-kt</a>
+        <a href="https://intime.ir">intime.ir</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("langToggle");
+      var html = document.documentElement;
+      btn.addEventListener("click", function () {
+        var isFa = html.lang === "fa";
+        html.lang = isFa ? "en" : "fa";
+        html.dir = isFa ? "ltr" : "rtl";
+        btn.textContent = isFa ? "فارسی" : "English";
+      });
+    })();
+  </script>
+</body>
+</html>
