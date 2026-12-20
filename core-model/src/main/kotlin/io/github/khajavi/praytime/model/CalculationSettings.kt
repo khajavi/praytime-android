@@ -34,7 +34,7 @@ data class CalculationSettings(
         val NIGHT_KEYS: Set<String> = setOf("pmghrb", "pfesha", "nimshab", "doa")
 
         val DEFAULT_WIDGET_KEYS: Set<String> = setOf(
-            "fajr", "sunrise", "zohr", "sunset", "maghreb", "nimshab"
+            "sobh", "pfsbh", "zohr", "asr27", "sunset", "maghreb", "esha"
         )
 
         val DEFAULT_SHORT_LABELS: Map<String, String> = mapOf(

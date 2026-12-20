@@ -234,7 +234,7 @@ private fun PrayerKeysHeaderCard(
                         shape = RoundedCornerShape(10.dp),
                         contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp)
                     ) {
-                        Text("اصلی (۶)", style = MaterialTheme.typography.labelMedium)
+                        Text("اصلی (۷)", style = MaterialTheme.typography.labelMedium)
                     }
                     OutlinedButton(
                         onClick = { onSetWidgetPreset(setOf("fajr", "sunrise", "zohr", "maghreb")) },
