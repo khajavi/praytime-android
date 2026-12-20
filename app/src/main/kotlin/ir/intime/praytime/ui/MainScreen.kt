@@ -1,6 +1,8 @@
 package ir.intime.praytime.ui
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -18,21 +21,17 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -42,9 +41,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ir.intime.praytime.data.calendar.PersianCalendarHelper
+import ir.intime.praytime.data.calendar.PersianDigits
 import ir.intime.praytime.model.PrayerCategory
 import ir.intime.praytime.model.PrayerRow
 import ir.intime.praytime.ui.components.CalendarHeader
@@ -54,6 +63,7 @@ import ir.intime.praytime.ui.theme.PrayerDawnAccent
 import ir.intime.praytime.ui.theme.PrayerDuskAccent
 import ir.intime.praytime.ui.theme.PrayerNightAccent
 import ir.intime.praytime.ui.theme.PrayerNoonAccent
+import java.time.LocalDate
 
 /**
  * Main Companion UI Screen containing TopAppBar, Calendar Header, Day Navigation Controls,
@@ -114,6 +124,7 @@ fun MainScreen(
             // 2. Day Navigation Controls (RTL-ordered)
             item {
                 DayNavigationBar(
+                    selectedDate = uiState.selectedDate,
                     isToday = uiState.isToday,
                     onPrevDay = { viewModel.previousDay() },
                     onToday = { viewModel.today() },
@@ -153,63 +164,126 @@ fun MainScreen(
 }
 
 /**
- * RTL-oriented Day Navigation Bar.
- * In RTL layout: Right is Previous Day, Center is Today, Left is Next Day.
+ * Compact segmented RTL Day Navigation Bar.
+ * In RTL layout: Right segment (›) is Previous Day, Center jumps to Today, Left segment (‹) is Next Day.
  */
 @Composable
 private fun DayNavigationBar(
+    selectedDate: LocalDate,
     isToday: Boolean,
     onPrevDay: () -> Unit,
     onToday: () -> Unit,
     onNextDay: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val persianDate = PersianCalendarHelper.fromGregorian(selectedDate)
+    val shortDateLabel = "${PersianDigits.toPersian(persianDate.dayOfMonth)} ${PersianCalendarHelper.getPersianMonthName(persianDate.month)}"
+    val centerLabel = if (isToday) "امروز · $shortDateLabel" else "$shortDateLabel · بازگشت به امروز"
+
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         tonalElevation = 1.dp
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
+                .height(48.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Previous Day (Right in RTL)
-            FilledTonalButton(
-                onClick = onPrevDay,
-                shape = RoundedCornerShape(12.dp)
+            // Previous Day — Right edge in RTL, pointing right (outward)
+            Box(
+                modifier = Modifier
+                    .width(56.dp)
+                    .fillMaxHeight()
+                    .clickable(role = Role.Button, onClick = onPrevDay)
+                    .semantics { contentDescription = "روز قبل" },
+                contentAlignment = Alignment.Center
             ) {
-                Text(text = "روز قبل ➡️", style = MaterialTheme.typography.labelMedium)
+                ChevronIcon(
+                    pointsRight = true,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
 
-            // Today Button
-            if (isToday) {
-                Button(
-                    onClick = onToday,
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(text = "امروز", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                }
-            } else {
-                OutlinedButton(
-                    onClick = onToday,
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text(text = "امروز", style = MaterialTheme.typography.labelMedium)
-                }
+            VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+            // Center label / return to Today
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .background(
+                        if (isToday) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
+                        else Color.Transparent
+                    )
+                    .clickable(role = Role.Button, onClick = onToday),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = centerLabel,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium,
+                    color = if (isToday) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    }
+                )
             }
 
-            // Next Day (Left in RTL)
-            FilledTonalButton(
-                onClick = onNextDay,
-                shape = RoundedCornerShape(12.dp)
+            VerticalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+
+            // Next Day — Left edge in RTL, pointing left (outward)
+            Box(
+                modifier = Modifier
+                    .width(56.dp)
+                    .fillMaxHeight()
+                    .clickable(role = Role.Button, onClick = onNextDay)
+                    .semantics { contentDescription = "روز بعد" },
+                contentAlignment = Alignment.Center
             ) {
-                Text(text = "⬅️ روز بعد", style = MaterialTheme.typography.labelMedium)
+                ChevronIcon(
+                    pointsRight = false,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
             }
         }
+    }
+}
+
+/**
+ * Vector chevron immune to Unicode BiDi mirroring so arrows always point outward.
+ */
+@Composable
+private fun ChevronIcon(
+    pointsRight: Boolean,
+    color: Color,
+    modifier: Modifier = Modifier
+) {
+    Canvas(modifier = modifier.size(16.dp)) {
+        val w = size.width
+        val h = size.height
+        val path = if (pointsRight) {
+            Path().apply {
+                moveTo(w * 0.35f, h * 0.2f)
+                lineTo(w * 0.65f, h * 0.5f)
+                lineTo(w * 0.35f, h * 0.8f)
+            }
+        } else {
+            Path().apply {
+                moveTo(w * 0.65f, h * 0.2f)
+                lineTo(w * 0.35f, h * 0.5f)
+                lineTo(w * 0.65f, h * 0.8f)
+            }
+        }
+        drawPath(
+            path = path,
+            color = color,
+            style = Stroke(width = 2.2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        )
     }
 }
 
