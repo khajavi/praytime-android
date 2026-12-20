@@ -162,7 +162,7 @@ fun WidgetLayoutFull(
                                 Spacer(modifier = GlanceModifier.width(10.dp))
 
                                 Text(
-                                    text = if (isNext) "$label ●" else label,
+                                    text = WidgetFormatting.rtlLabel(label, isNext = isNext),
                                     style = TextStyle(
                                         color = ColorProvider(
                                             when {

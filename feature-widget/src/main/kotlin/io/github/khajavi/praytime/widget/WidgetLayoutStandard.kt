@@ -92,7 +92,7 @@ fun WidgetLayoutStandard(
                 )
 
                 Text(
-                    text = "${nextPrayer.timeFormatted}  $nextShortName",
+                    text = "${nextPrayer.timeFormatted}  ${WidgetFormatting.rtlLabel(nextShortName)}",
                     style = TextStyle(
                         color = ColorProvider(Color(0xFF53DBC9)),
                         fontSize = 17.sp,
@@ -238,7 +238,7 @@ private fun PrayerTile(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                text = if (isNext) "$label ●" else label,
+                text = WidgetFormatting.rtlLabel(label, isNext = isNext),
                 style = TextStyle(
                     color = ColorProvider(
                         when {
@@ -309,7 +309,9 @@ private fun CompactInlineItem(
             )
             Spacer(modifier = GlanceModifier.width(6.dp))
             Text(
-                text = WidgetFormatting.shortLabel(prayer.key, prayer.label, customLabels),
+                text = WidgetFormatting.rtlLabel(
+                    WidgetFormatting.shortLabel(prayer.key, prayer.label, customLabels)
+                ),
                 style = TextStyle(
                     color = ColorProvider(
                         when {

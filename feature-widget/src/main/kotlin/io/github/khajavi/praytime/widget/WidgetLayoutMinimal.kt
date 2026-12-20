@@ -91,7 +91,7 @@ fun WidgetLayoutMinimal(
                 horizontalAlignment = Alignment.End
             ) {
                 Text(
-                    text = "$shortName · ${location.cityName}",
+                    text = "\u200F$shortName · ${location.cityName}\u200F",
                     style = TextStyle(
                         color = ColorProvider(Color(0xFF73F8E5)),
                         fontSize = 15.sp,

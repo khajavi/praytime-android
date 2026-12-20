@@ -29,6 +29,14 @@ object WidgetFormatting {
         }
 
     /**
+     * Wraps text with Unicode Right-to-Left Marks (RLM) so Persian labels that begin with
+     * digits (e.g. "۲ قدم") or carry neutral symbols (e.g. "●") stay in proper RTL visual order
+     * regardless of the launcher's base text direction.
+     */
+    fun rtlLabel(label: String, isNext: Boolean = false): String =
+        if (isNext) "\u200F$label ●\u200F" else "\u200F$label\u200F"
+
+    /**
      * Rounds remaining time to a concise minute-level Persian string so static widgets
      * do not appear frozen on a stale seconds counter between refreshes.
      */
