@@ -316,11 +316,16 @@ class PrayTimeEngine(
     }
 
     /**
-     * Formats an epoch timestamp in seconds to wall-clock time in the configured timezone.
+     * Formats an epoch timestamp in seconds to wall-clock time in the given [zoneId]
+     * (defaults to the engine's configured [PrayTimeEngine.zoneId]).
      * When [withSeconds] is true: "HH:mm:ss" using half-up rounded second.
      * When [withSeconds] is false: "HH:mm" using half-up rounded minute.
      */
-    fun formatWallClockTime(seconds: Double, withSeconds: Boolean): String {
+    fun formatWallClockTime(
+        seconds: Double,
+        withSeconds: Boolean,
+        zoneId: ZoneId = this.zoneId
+    ): String {
         return if (withSeconds) {
             val roundedSec = Rounding.halfUpSecond(seconds)
             val dt = Instant.ofEpochSecond(roundedSec).atZone(zoneId)
@@ -339,10 +344,11 @@ class PrayTimeEngine(
         location: GeoLocation,
         date: LocalDate,
         settings: CalculationSettings = CalculationSettings(),
-        withSeconds: Boolean = settings.showSeconds
+        withSeconds: Boolean = settings.showSeconds,
+        zoneId: ZoneId = this.zoneId
     ): Map<String, String> {
         val raw = computeRawSeconds(location, date, settings)
-        return raw.mapValues { (_, sec) -> formatWallClockTime(sec, withSeconds) }
+        return raw.mapValues { (_, sec) -> formatWallClockTime(sec, withSeconds, zoneId) }
     }
 
     /**
@@ -351,8 +357,9 @@ class PrayTimeEngine(
      */
     fun computeDay(
         location: GeoLocation = DEFAULT_LOCATION,
-        date: LocalDate = LocalDate.now(),
-        settings: CalculationSettings = CalculationSettings()
+        date: LocalDate = LocalDate.now(this.zoneId),
+        settings: CalculationSettings = CalculationSettings(),
+        zoneId: ZoneId = this.zoneId
     ): List<PrayerRowResult> {
         val raw = computeRawSeconds(location, date, settings)
         val withSeconds = settings.showSeconds
@@ -362,7 +369,7 @@ class PrayTimeEngine(
             .map { rowDef ->
                 val rawSec = raw[rowDef.key] ?: 0.0
                 val roundedSec = Rounding.halfUpSecond(rawSec)
-                val formattedTime = formatWallClockTime(rawSec, withSeconds)
+                val formattedTime = formatWallClockTime(rawSec, withSeconds, zoneId)
                 val param = if (settings.showParameters) {
                     formatRowParam(rowDef.key, rowDef.kind, settings)
                 } else null

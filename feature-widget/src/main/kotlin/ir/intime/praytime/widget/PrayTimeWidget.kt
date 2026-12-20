@@ -12,6 +12,7 @@ import androidx.glance.appwidget.SizeMode
 import androidx.glance.appwidget.provideContent
 import androidx.glance.layout.fillMaxSize
 import ir.intime.praytime.data.repository.PrayerTimesRepositoryImpl
+import ir.intime.praytime.model.CalculationSettings
 import ir.intime.praytime.model.GeoLocation
 import java.time.LocalDate
 import java.time.ZoneId
@@ -36,20 +37,23 @@ class PrayTimeWidget : GlanceAppWidget() {
     )
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        // Use repository to calculate times for the current date & location
         val repository = PrayerTimesRepositoryImpl()
-        val zoneId = ZoneId.of("Asia/Tehran")
+        val dataProvider = context.applicationContext as? WidgetDataProvider
+        val location = dataProvider?.getLocation() ?: GeoLocation.TEHRAN
+        val settings = dataProvider?.getSettings() ?: CalculationSettings()
+        val zoneId = runCatching { ZoneId.of(location.timeZoneId) }.getOrDefault(ZoneId.systemDefault())
         val today = LocalDate.now(zoneId)
-        val location = GeoLocation.TEHRAN
         val nowMillis = System.currentTimeMillis()
 
         val allRows = repository.getPrayerTimesForDate(
             date = today,
             location = location,
+            settings = settings,
             nowMillis = nowMillis
         )
         val nextInfo = repository.getNextPrayerInfo(
             location = location,
+            settings = settings,
             nowMillis = nowMillis
         )
         val primaryPrayers = allRows.filter { it.isPrimary }

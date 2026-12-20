@@ -168,8 +168,8 @@ fun SettingsScreen(
                             )
                         }
                     },
-                    onSaveManual = { name, lat, lon ->
-                        viewModel.setManualCoordinates(name, lat, lon)
+                    onSaveManual = { name, lat, lon, timeZoneId ->
+                        viewModel.setManualCoordinates(name, lat, lon, timeZoneId)
                     }
                 )
             }
@@ -229,12 +229,13 @@ private fun LocationSection(
     uiState: SettingsUiState,
     onSelectCity: (IranianCity) -> Unit,
     onGpsClick: () -> Unit,
-    onSaveManual: (String, String, String) -> Unit
+    onSaveManual: (String, String, String, String) -> Unit
 ) {
     var cityExpanded by remember { mutableStateOf(false) }
     var manualCityName by remember { mutableStateOf(uiState.location.cityName) }
     var manualLat by remember { mutableStateOf(uiState.location.latitude.toString()) }
     var manualLon by remember { mutableStateOf(uiState.location.longitude.toString()) }
+    var manualTimeZone by remember { mutableStateOf(uiState.location.timeZoneId) }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -303,6 +304,7 @@ private fun LocationSection(
                                 manualCityName = city.persianName
                                 manualLat = city.latitude.toString()
                                 manualLon = city.longitude.toString()
+                                manualTimeZone = "Asia/Tehran"
                                 cityExpanded = false
                             }
                         )
@@ -348,8 +350,16 @@ private fun LocationSection(
                 )
             }
 
+            OutlinedTextField(
+                value = manualTimeZone,
+                onValueChange = { manualTimeZone = it },
+                label = { Text("منطقه زمانی (IANA، مثلاً Asia/Baghdad)") },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
+            )
+
             Button(
-                onClick = { onSaveManual(manualCityName, manualLat, manualLon) },
+                onClick = { onSaveManual(manualCityName, manualLat, manualLon, manualTimeZone) },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp)
             ) {

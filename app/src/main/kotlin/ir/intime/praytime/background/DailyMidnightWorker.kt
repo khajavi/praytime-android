@@ -61,8 +61,10 @@ class DailyMidnightWorker(
         /**
          * Schedules a periodic work request aligned with midnight rollover (00:00:05 local time).
          */
-        fun enqueuePeriodicMidnightWork(context: Context) {
-            val zoneId = ZoneId.of("Asia/Tehran")
+        fun enqueuePeriodicMidnightWork(
+            context: Context,
+            zoneId: ZoneId = ZoneId.systemDefault()
+        ) {
             val now = ZonedDateTime.now(zoneId)
             var nextMidnight = now.toLocalDate().plusDays(1).atTime(LocalTime.of(0, 0, 5)).atZone(zoneId)
             if (now.isAfter(nextMidnight)) {

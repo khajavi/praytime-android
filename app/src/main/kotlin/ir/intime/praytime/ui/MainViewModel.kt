@@ -49,8 +49,8 @@ class MainViewModel(
         DataStoreSettingsRepository(application)
     )
 
-    private val zoneId = ZoneId.of("Asia/Tehran")
-    private val _selectedDate = MutableStateFlow(LocalDate.now(zoneId))
+    private var currentZoneId: ZoneId = ZoneId.of(GeoLocation.TEHRAN.timeZoneId)
+    private val _selectedDate = MutableStateFlow(LocalDate.now(currentZoneId))
     val selectedDate: StateFlow<LocalDate> = _selectedDate.asStateFlow()
 
     private val _currentMillis = MutableStateFlow(System.currentTimeMillis())
@@ -71,6 +71,8 @@ class MainViewModel(
         settingsRepository.settingsFlow,
         _currentMillis
     ) { date, location, settings, nowMillis ->
+        val zoneId = runCatching { ZoneId.of(location.timeZoneId) }.getOrDefault(ZoneId.systemDefault())
+        currentZoneId = zoneId
         val today = LocalDate.now(zoneId)
         val rows = repository.getPrayerTimesForDate(date, location, settings, nowMillis)
         val nextInfo = if (date == today) {
@@ -90,7 +92,7 @@ class MainViewModel(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = MainUiState(
-            selectedDate = LocalDate.now(zoneId),
+            selectedDate = LocalDate.now(currentZoneId),
             isToday = true,
             location = GeoLocation.TEHRAN,
             prayerRows = emptyList(),
@@ -103,7 +105,7 @@ class MainViewModel(
     }
 
     fun today() {
-        _selectedDate.value = LocalDate.now(zoneId)
+        _selectedDate.value = LocalDate.now(currentZoneId)
     }
 
     fun nextDay() {

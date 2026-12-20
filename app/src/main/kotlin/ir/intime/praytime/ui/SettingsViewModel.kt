@@ -2,15 +2,20 @@ package ir.intime.praytime.ui
 
 import android.annotation.SuppressLint
 import android.app.Application
+import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import ir.intime.praytime.background.DailyMidnightWorker
+import ir.intime.praytime.background.ExactAlarmScheduler
 import ir.intime.praytime.data.DataStoreSettingsRepository
 import ir.intime.praytime.data.calendar.PersianDigits
+import ir.intime.praytime.data.repository.PrayerTimesRepositoryImpl
 import ir.intime.praytime.model.CalculationSettings
 import ir.intime.praytime.model.GeoLocation
 import ir.intime.praytime.model.IranianCity
+import ir.intime.praytime.widget.PrayTimeWidget
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -18,6 +23,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.ZoneId
 
 /**
  * UI State for the SettingsScreen.
@@ -76,24 +82,35 @@ class SettingsViewModel(
         viewModelScope.launch {
             settingsRepository.updateLocation(city.toGeoLocation())
             settingsRepository.setAutoLocation(false)
+            notifyWidgetAndScheduler(rescheduleMidnight = true)
             _statusMessage.value = "شهر تغییر یافت به: ${city.persianName}"
         }
     }
 
-    fun setManualCoordinates(cityName: String, latText: String, lonText: String) {
+    fun setManualCoordinates(
+        cityName: String,
+        latText: String,
+        lonText: String,
+        timeZoneId: String = ZoneId.systemDefault().id
+    ) {
         viewModelScope.launch {
             try {
                 val cleanLat = PersianDigits.toAscii(latText).trim().toDouble()
                 val cleanLon = PersianDigits.toAscii(lonText).trim().toDouble()
+                val resolvedZoneId = ZoneId.of(timeZoneId.trim().ifBlank { ZoneId.systemDefault().id }).id
 
                 val newLocation = GeoLocation(
                     latitude = cleanLat,
                     longitude = cleanLon,
-                    cityName = cityName.ifBlank { "موقعیت سفارشی" }
+                    cityName = cityName.ifBlank { "موقعیت سفارشی" },
+                    timeZoneId = resolvedZoneId
                 )
                 settingsRepository.updateLocation(newLocation)
                 settingsRepository.setAutoLocation(false)
-                _statusMessage.value = "مختصات با موفقیت ذخیره شد."
+                notifyWidgetAndScheduler(rescheduleMidnight = true)
+                _statusMessage.value = "مختصات با موفقیت ذخیره شد ($resolvedZoneId)."
+            } catch (e: java.time.DateTimeException) {
+                _statusMessage.value = "خطا در منطقه زمانی: شناسه معتبر وارد کنید (مثلاً Asia/Baghdad یا Asia/Tehran)."
             } catch (e: Exception) {
                 _statusMessage.value = "خطا در قالب مختصات: لطفاً اعداد معتبر وارد کنید."
             }
@@ -111,14 +128,17 @@ class SettingsViewModel(
                         _isLocating.value = false
                         if (loc != null) {
                             viewModelScope.launch {
+                                val deviceZoneId = ZoneId.systemDefault().id
                                 val newLocation = GeoLocation(
                                     latitude = loc.latitude,
                                     longitude = loc.longitude,
                                     altitude = loc.altitude,
-                                    cityName = "موقعیت فعلی (GPS)"
+                                    cityName = "موقعیت فعلی (GPS)",
+                                    timeZoneId = deviceZoneId
                                 )
                                 settingsRepository.updateLocation(newLocation)
                                 settingsRepository.setAutoLocation(true)
+                                notifyWidgetAndScheduler(rescheduleMidnight = true)
                                 _statusMessage.value = "موقعیت مکانی از GPS به‌روزرسانی شد."
                             }
                         } else {
@@ -155,6 +175,7 @@ class SettingsViewModel(
                 eshaAngle = esha ?: current.eshaAngle
             )
             settingsRepository.updateSettings(updated)
+            notifyWidgetAndScheduler(rescheduleMidnight = false)
         }
     }
 
@@ -162,6 +183,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             val current = settingsRepository.getSettings()
             settingsRepository.updateSettings(current.copy(asrShadowRatio = ratio))
+            notifyWidgetAndScheduler(rescheduleMidnight = false)
         }
     }
 
@@ -169,6 +191,7 @@ class SettingsViewModel(
         viewModelScope.launch {
             val current = settingsRepository.getSettings()
             settingsRepository.updateSettings(current.copy(includeSeconds = enabled))
+            notifyWidgetAndScheduler(rescheduleMidnight = false)
         }
     }
 
@@ -181,14 +204,32 @@ class SettingsViewModel(
                 current.visibleKeys + key
             }
             settingsRepository.updateSettings(current.copy(visibleKeys = updatedKeys))
+            notifyWidgetAndScheduler(rescheduleMidnight = false)
         }
     }
 
     fun resetToDefaults() {
         viewModelScope.launch {
             settingsRepository.resetToDefaults()
+            notifyWidgetAndScheduler(rescheduleMidnight = true)
             _statusMessage.value = "تنظیمات به حالت پیش‌فرض تهران بازنشانی شد."
         }
+    }
+
+    private suspend fun notifyWidgetAndScheduler(rescheduleMidnight: Boolean) {
+        val app = getApplication<Application>()
+        val location = settingsRepository.getLocation()
+        val settings = settingsRepository.getSettings()
+        if (rescheduleMidnight) {
+            val zoneId = runCatching { ZoneId.of(location.timeZoneId) }.getOrDefault(ZoneId.systemDefault())
+            DailyMidnightWorker.enqueuePeriodicMidnightWork(app, zoneId)
+        }
+        val nextInfo = PrayerTimesRepositoryImpl().getNextPrayerInfo(location, settings)
+        ExactAlarmScheduler.scheduleNextPrayerAlarm(
+            context = app,
+            triggerAtMillis = nextInfo.nextPrayer.timestamp
+        )
+        PrayTimeWidget().updateAll(app)
     }
 
     fun clearStatusMessage() {

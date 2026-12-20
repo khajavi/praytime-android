@@ -126,7 +126,8 @@ class PrayerTimesRepositoryImpl(
             val astroLocation = location.toAstroGeoLocation()
             val astroSettings = settings.toAstroSettings()
 
-            val results = prayTimeEngine.computeDay(astroLocation, date, astroSettings)
+            val zoneId = ZoneId.of(location.timeZoneId)
+            val results = prayTimeEngine.computeDay(astroLocation, date, astroSettings, zoneId)
             results.map { res ->
                 val timeMillis = res.timestampSeconds * 1000L
                 val timeFormattedFa = PersianDigits.toPersian(res.formattedTime)

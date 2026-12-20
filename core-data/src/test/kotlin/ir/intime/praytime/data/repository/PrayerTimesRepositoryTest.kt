@@ -221,4 +221,34 @@ class PrayerTimesRepositoryTest {
         assertThat(settingsRepo.getLocation().cityName).isEqualTo("تهران")
         assertThat(settingsRepo.getSettings().fajrAngle).isEqualTo(17.7)
     }
+
+    @Test
+    fun `najaf iraq uses location timeZoneId instead of Asia Tehran`() {
+        val najaf = GeoLocation(
+            latitude = 31.9957,
+            longitude = 44.3144,
+            cityName = "نجف",
+            timeZoneId = "Asia/Baghdad"
+        )
+        val date = LocalDate.of(2026, 12, 20)
+        val rows = repository.getPrayerTimesForDate(
+            date = date,
+            location = najaf,
+            settings = CalculationSettings(includeSeconds = false)
+        ).associateBy { it.key }
+
+        // Verified against intime.ir (tz=180, UTC+03:00) for Najaf 2026-12-20
+        assertThat(rows["imsak"]?.timeFormatted).isEqualTo("۰۵:۲۴")
+        assertThat(rows["fajr"]?.timeFormatted).isEqualTo("۰۵:۳۳")
+        assertThat(rows["sobh"]?.timeFormatted).isEqualTo("۰۵:۴۶")
+        assertThat(rows["pfsbh"]?.timeFormatted).isEqualTo("۰۶:۰۱")
+        assertThat(rows["sunrise"]?.timeFormatted).isEqualTo("۰۶:۵۹")
+        assertThat(rows["zohr"]?.timeFormatted).isEqualTo("۱۲:۰۰")
+        assertThat(rows["sunset"]?.timeFormatted).isEqualTo("۱۷:۰۲")
+        assertThat(rows["maghreb"]?.timeFormatted).isEqualTo("۱۷:۲۱")
+        assertThat(rows["esha"]?.timeFormatted).isEqualTo("۱۸:۰۵")
+        assertThat(rows["pfesha"]?.timeFormatted).isEqualTo("۲۱:۰۹")
+        assertThat(rows["nimshab"]?.timeFormatted).isEqualTo("۲۳:۱۳")
+        assertThat(rows["doa"]?.timeFormatted).isEqualTo("۰۰:۱۵")
+    }
 }
