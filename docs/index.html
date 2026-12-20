@@ -280,6 +280,55 @@
       grid-template-columns: repeat(3, 1fr);
       gap: 16px;
     }
+
+    /* Screenshots Gallery */
+    .widget-showcase {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 24px;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .widget-showcase img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    .shot-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+    }
+    .shot-card {
+      margin: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+    .shot-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(83, 219, 201, 0.45);
+    }
+    .shot-card a {
+      display: block;
+    }
+    .shot-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .shot-card figcaption {
+      padding: 10px 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.45;
+      border-top: 1px solid var(--border);
+    }
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -391,10 +440,17 @@
     html[lang="en"] [data-lang="fa"] { display: none; }
     html[lang="en"] [data-lang="en"] { display: revert; }
 
+    @media (max-width: 960px) {
+      .shot-grid { grid-template-columns: repeat(3, 1fr); }
+    }
     @media (max-width: 860px) {
       .hero { grid-template-columns: 1fr; padding-top: 40px; }
       .grid-3 { grid-template-columns: 1fr; }
+      .widget-showcase { grid-template-columns: 1fr; }
       .nav-links .hide-mobile { display: none; }
+    }
+    @media (max-width: 560px) {
+      .shot-grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
@@ -412,6 +468,9 @@
         <span data-lang="en">PrayTime Android</span>
       </a>
       <nav class="nav-links">
+        <a class="hide-mobile" href="#screenshots">
+          <span data-lang="fa">تصاویر</span><span data-lang="en">Screenshots</span>
+        </a>
         <a class="hide-mobile" href="#features">
           <span data-lang="fa">ویژگی‌ها</span><span data-lang="en">Features</span>
         </a>
@@ -530,6 +589,86 @@
             please exercise caution for time-sensitive religious observances such as fasting and prayer.
           </span>
         </p>
+      </div>
+    </section>
+
+    <section id="screenshots">
+      <h2>
+        <span data-lang="fa">تصاویر برنامه و ویجت</span>
+        <span data-lang="en">App &amp; Widget Screenshots</span>
+      </h2>
+      <p class="sec-sub">
+        <span data-lang="fa">نمایی واقعی از ویجت صفحه‌اصلی، برنامه ۱۸ ردیفه، تنظیمات یکپارچه و نقشه تعاملی (برای بزرگ‌نمایی روی هر تصویر بزنید).</span>
+        <span data-lang="en">Real captures of the home-screen widget, 18-row app, unified per-key settings, and interactive map (click any image to enlarge).</span>
+      </p>
+
+      <div class="card widget-showcase">
+        <a href="screenshots/widget.webp" target="_blank" rel="noopener">
+          <img src="screenshots/widget.webp" alt="PrayTime home-screen widget" loading="lazy" />
+        </a>
+        <div>
+          <div class="card-icon">▦</div>
+          <h3 style="margin: 0 0 8px; font-size: 20px;">
+            <span data-lang="fa">ویجت صفحه‌اصلی (۴×۴)</span>
+            <span data-lang="en">Home-Screen Widget (4×4)</span>
+          </h3>
+          <p style="margin: 0 0 12px; color: var(--muted); font-size: 14.5px; line-height: 1.7;">
+            <span data-lang="fa">نمایش تاریخ شمسی، نام شهر، دکمه به‌روزرسانی دستی و برجسته‌سازی وقت فعلی و رویداد بعدی با فونت خوانا. به‌صورت پیش‌فرض ۷ وقت اصلی (نماز صبح، پایان فضیلت صبح، ظهر، ۲ قدم، غروب آفتاب، مغرب و پایان فضیلت مغرب / عشاء) فعال هستند و هر ترکیبی از ۱۸ ردیف قابل انتخاب است.</span>
+            <span data-lang="en">Displays the Persian date, city name, manual refresh button, and live active/next prayer highlights. Seven rows are enabled by default (Sobh, Fajr fadila, Dhuhr, 2 Qadam, Sunset, Maghrib, and Isha), and any combination of the 18 rows can be toggled in Settings.</span>
+          </p>
+          <span class="pill primary">
+            <span data-lang="fa">اندازه‌های ۴×۱، ۴×۲ و ۴×۴</span>
+            <span data-lang="en">4×1, 4×2 &amp; 4×4 Responsive Sizes</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="shot-grid">
+        <figure class="shot-card">
+          <a href="screenshots/app-main.webp" target="_blank" rel="noopener">
+            <img src="screenshots/app-main.webp" alt="Main prayer times screen" loading="lazy" />
+          </a>
+          <figcaption>
+            <span data-lang="fa">صفحه اصلی و شمارش معکوس</span>
+            <span data-lang="en">Main Screen &amp; Countdown</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-card">
+          <a href="screenshots/app-rows.webp" target="_blank" rel="noopener">
+            <img src="screenshots/app-rows.webp" alt="Afternoon, dusk, and night prayer rows" loading="lazy" />
+          </a>
+          <figcaption>
+            <span data-lang="fa">ادامه جدول ۱۸ ردیفه (عصر و شب)</span>
+            <span data-lang="en">Asr, Dusk &amp; Night Rows</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-card">
+          <a href="screenshots/app-settings-location.webp" target="_blank" rel="noopener">
+            <img src="screenshots/app-settings-location.webp" alt="Location and timezone settings" loading="lazy" />
+          </a>
+          <figcaption>
+            <span data-lang="fa">تنظیمات موقعیت و منطقه زمانی</span>
+            <span data-lang="en">Location &amp; Timezone Settings</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-card">
+          <a href="screenshots/app-settings-keys.webp" target="_blank" rel="noopener">
+            <img src="screenshots/app-settings-keys.webp" alt="Unified per-key prayer settings" loading="lazy" />
+          </a>
+          <figcaption>
+            <span data-lang="fa">شخصی‌سازی زاویه و نام هر ردیف</span>
+            <span data-lang="en">Per-Key Angle &amp; Label Editor</span>
+          </figcaption>
+        </figure>
+        <figure class="shot-card">
+          <a href="screenshots/app-map.webp" target="_blank" rel="noopener">
+            <img src="screenshots/app-map.webp" alt="Interactive OpenStreetMap location picker" loading="lazy" />
+          </a>
+          <figcaption>
+            <span data-lang="fa">انتخاب مکان روی نقشه (OSM)</span>
+            <span data-lang="en">Interactive OSM Map Picker</span>
+          </figcaption>
+        </figure>
       </div>
     </section>
 
