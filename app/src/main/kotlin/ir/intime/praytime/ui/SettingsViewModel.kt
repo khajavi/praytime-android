@@ -10,6 +10,7 @@ import com.google.android.gms.location.Priority
 import ir.intime.praytime.background.DailyMidnightWorker
 import ir.intime.praytime.background.ExactAlarmScheduler
 import ir.intime.praytime.data.DataStoreSettingsRepository
+import ir.intime.praytime.data.PlaceNameLookup
 import ir.intime.praytime.data.calendar.PersianDigits
 import ir.intime.praytime.data.location.OnlineTimeZoneLookup
 import ir.intime.praytime.data.repository.PrayerTimesRepositoryImpl
@@ -109,7 +110,9 @@ class SettingsViewModel(
                 settingsRepository.updateLocation(newLocation)
                 settingsRepository.setAutoLocation(false)
                 notifyWidgetAndScheduler(rescheduleMidnight = true)
-                _statusMessage.value = "مختصات با موفقیت ذخیره شد ($resolvedZoneId)."
+                _statusMessage.value = formatSavedLocationMessage(
+                    newLocation.cityName, cleanLat, cleanLon, resolvedZoneId
+                )
             } catch (e: java.time.DateTimeException) {
                 _statusMessage.value = "خطا در منطقه زمانی: شناسه معتبر وارد کنید (مثلاً Asia/Baghdad یا Asia/Tehran)."
             } catch (e: Exception) {
@@ -120,19 +123,47 @@ class SettingsViewModel(
 
     fun setLocationFromMap(latitude: Double, longitude: Double) {
         viewModelScope.launch {
-            _statusMessage.value = "در حال تشخیص منطقه زمانی..."
+            _statusMessage.value = "در حال دریافت نام شهر و منطقه زمانی..."
+            val app = getApplication<Application>()
             val resolvedZoneId = OnlineTimeZoneLookup.resolve(latitude, longitude)
+            val resolvedCity = PlaceNameLookup.resolveCityName(app, latitude, longitude)
+            val displayName = resolvedCity ?: "موقعیت روی نقشه"
             val newLocation = GeoLocation(
                 latitude = latitude,
                 longitude = longitude,
-                cityName = "موقعیت روی نقشه",
+                cityName = displayName,
                 timeZoneId = resolvedZoneId
             )
             settingsRepository.updateLocation(newLocation)
             settingsRepository.setAutoLocation(false)
             notifyWidgetAndScheduler(rescheduleMidnight = true)
-            _statusMessage.value = "موقعیت از نقشه ثبت شد ($resolvedZoneId)."
+            _statusMessage.value = formatSavedLocationMessage(resolvedCity, latitude, longitude, resolvedZoneId)
         }
+    }
+
+    private fun formatSavedLocationMessage(
+        resolvedCity: String?,
+        latitude: Double,
+        longitude: Double,
+        timeZoneId: String
+    ): String {
+        val label = if (!resolvedCity.isNullOrBlank()) {
+            "موقعیت «$resolvedCity» با موفقیت ثبت شد"
+        } else {
+            val latStr = PersianDigits.toPersian(String.format(java.util.Locale.US, "%.2f", latitude))
+            val lonStr = PersianDigits.toPersian(String.format(java.util.Locale.US, "%.2f", longitude))
+            "موقعیت ($latStr، $lonStr) با موفقیت ثبت شد"
+        }
+        val offset = runCatching {
+            val off = java.time.ZonedDateTime.now(ZoneId.of(timeZoneId)).offset.id
+            if (off == "Z") "UTC" else "UTC$off"
+        }.getOrNull()
+        val tzLine = if (offset != null) {
+            "منطقه زمانی: $timeZoneId ($offset)"
+        } else {
+            "منطقه زمانی: $timeZoneId"
+        }
+        return "$label\n$tzLine"
     }
 
     @SuppressLint("MissingPermission")
@@ -168,18 +199,23 @@ class SettingsViewModel(
                         _isLocating.value = false
                         if (loc != null) {
                             viewModelScope.launch {
+                                val app = getApplication<Application>()
                                 val resolvedZoneId = OnlineTimeZoneLookup.resolve(loc.latitude, loc.longitude)
+                                val resolvedCity = PlaceNameLookup.resolveCityName(app, loc.latitude, loc.longitude)
+                                val displayName = resolvedCity ?: "موقعیت فعلی (GPS)"
                                 val newLocation = GeoLocation(
                                     latitude = loc.latitude,
                                     longitude = loc.longitude,
                                     altitude = loc.altitude,
-                                    cityName = "موقعیت فعلی (GPS)",
+                                    cityName = displayName,
                                     timeZoneId = resolvedZoneId
                                 )
                                 settingsRepository.updateLocation(newLocation)
                                 settingsRepository.setAutoLocation(true)
                                 notifyWidgetAndScheduler(rescheduleMidnight = true)
-                                _statusMessage.value = "موقعیت مکانی از GPS به‌روزرسانی شد ($resolvedZoneId)."
+                                _statusMessage.value = formatSavedLocationMessage(
+                                    resolvedCity, loc.latitude, loc.longitude, resolvedZoneId
+                                )
                             }
                         } else {
                             _statusMessage.value = "موقعیتی از GPS دریافت نشد."
