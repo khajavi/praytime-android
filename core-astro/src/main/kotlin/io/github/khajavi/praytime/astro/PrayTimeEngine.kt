@@ -20,7 +20,7 @@ data class GeoLocation(
 
 /**
  * Calculation parameters and display options.
- * Matches intime.ir / Kahoo default settings.
+ * Matches intime.ir default settings.
  */
 data class CalculationSettings(
     val imsakAngle: Double = 19.5,
@@ -160,7 +160,7 @@ class PrayTimeEngine(
 
     /**
      * Instantiates a preconfigured [PrayTime] instance from the praytime-kt library
-     * (https://github.com/khajavi/praytime-kt) mirroring Kahoo's `_pt` factory function.
+     * (https://github.com/khajavi/praytime-kt) preconfigured for the Tehran method.
      */
     fun createPrayTime(
         location: GeoLocation,

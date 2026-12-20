@@ -4,14 +4,14 @@
 **Status:** Approved for Implementation  
 **Target Platform:** Android 8.0+ (API Level 26+)  
 **Primary Design Target:** Android 12+ (API Level 31+) with Material You Dynamic Theming  
-**Reference Implementation:** Kahoo `/times` Engine (`intime.ir` 18-row standard)  
+**Reference Implementation:** `intime.ir` 18-row standard (`praytime-kt` engine)  
 
 ---
 
 ## 1. Executive Summary & Product Scope
 
 ### 1.1 Overview
-The **PrayTime Android Widget & Companion Application** is an offline-first, mathematically rigorous Islamic prayer times solution for Android. It faithfully reproduces the Iranian **18-row prayer times standard** established by AliReza Moazami (`intime.ir`), as implemented in the `/times` command of the Kahoo system.
+The **PrayTime Android Widget & Companion Application** is an offline-first, mathematically rigorous Islamic prayer times solution for Android. It faithfully reproduces the Iranian **18-row prayer times standard** established by AliReza Moazami (`intime.ir`).
 
 Unlike conventional prayer time applications that calculate only 5 or 6 primary prayers and rely on periodic web-scraping or external APIs, this application implements a **standalone, zero-dependency Kotlin astronomical engine** based on Dr. Hamid Zarrabi-Zadeh's *PrayTimes* algorithm. It computes exact twilight thresholds, Asr gnomon shadow proportions, and Shia jurisprudence night subdivisions entirely on-device.
 
@@ -20,7 +20,7 @@ Unlike conventional prayer time applications that calculate only 5 or 6 primary 
    - Zero external dependencies; pure Kotlin library.
    - Millisecond-precise astronomical calculations using USNO approximate solar coordinates.
    - Comprehensive implementation of all 18 standard Iranian prayer rows.
-   - Exact parity with the Kahoo calculation engine (`times_calc.py`).
+   - Exact parity with the reference `intime.ir` calculation engine.
 2. **Android Home Screen AppWidget (`praytime-widget`)**:
    - Built with **Jetpack Glance** (leveraging Jetpack Compose declarative paradigms for widgets) with RemoteViews underpinnings.
    - Multi-size responsive layouts:
@@ -375,7 +375,7 @@ The widget is developed using **Jetpack Glance 1.1+**, providing a modern Compos
   - **Auto-GPS Toggle**: Requests `ACCESS_FINE_LOCATION` or `ACCESS_COARSE_LOCATION` and listens via `FusedLocationProviderClient`.
   - **City Presets Dropdown**: Major Iranian cities (Tehran, Mashhad, Isfahan, Tabriz, Shiraz, Qom, Ahvaz, Kermanshah, Rasht, Kerman, Yazd, Hamedan, Zahedan, Bandar Abbas).
   - **Manual Lat / Long Entry**: Persian and Arabic-Indic digit parser supporting both dot (`.`) and Persian momayyez (`٫`).
-- **Astronomical Parameters (Mirroring Kahoo `/tsettings`)**:
+- **Astronomical Parameters**:
   - Slider and fine-stepper (`-0.1° / +0.1°`) for Fajr ($10^\circ - 25^\circ$), Maghrib ($3^\circ - 10^\circ$), Isha ($10^\circ - 20^\circ$), Imsak ($15^\circ - 25^\circ$).
   - Asr shadow ratio selectors ($2/7, 4/7, 6/7, 1.0, 2.0$).
   - Reset to Defaults button (`بازنشانی به مقادیر پیش‌فرض تهران`).
@@ -473,7 +473,7 @@ object PreferencesKeys {
 ## 8. Verification, Testing & Acceptance Criteria
 
 ### 8.1 Golden Acceptance Test Suite (Tehran Reference)
-Every build of the astronomical calculation engine must pass an automated unit test suite matching the reference values computed by Kahoo's `times_calc.py` for **Tehran (`35.7021° N, 51.3957° E`) on October 16, 2026** (Standard Iran Time UTC+03:30):
+Every build of the astronomical calculation engine must pass an automated unit test suite matching the reference values for **Tehran (`35.7021° N, 51.3957° E`) on October 16, 2026** (Standard Iran Time UTC+03:30):
 
 | Key | Label | Golden Target (`HH:MM:SS`) | Golden Target (`HH:MM`) | Allowed Tolerance |
 |---|---|---|---|---|

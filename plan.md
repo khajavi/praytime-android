@@ -4,7 +4,7 @@
 **Root Path:** `/home/milad/sources/android/praytime-widget`  
 **Reference Specification:** [`spec.md`](file:///home/milad/sources/android/praytime-widget/spec.md)  
 **Research Reference:** [`docs/research.md`](file:///home/milad/sources/android/praytime-widget/docs/research.md)  
-**Reference Engine:** Kahoo `/times` Engine (`times_calc.py` & `praytime` package)  
+**Reference Engine:** `intime.ir` 18-row standard (`praytime-kt` library)  
 **Target Environment:** Android 8.0+ (API 26+) / Target API 35 / Kotlin 2.1+ / Jetpack Compose BOM 2024.10+ / Glance 1.1+  
 
 ---
@@ -285,7 +285,7 @@ praytime-widget/
 - **Verification**: Compose Preview and UI tests verifying interaction and day changing.
 
 ### Task 3.3: Settings Screen Implementation (`SettingsScreen.kt`, `SettingsViewModel.kt`)
-- **Objective**: Complete user configuration interface matching Kahoo's `/tsettings` and `/location`.
+- **Objective**: Complete user configuration interface for calculation parameters and location.
 - **Components**:
   - **Location Configuration Section**:
     - GPS auto-location toggle (with runtime permission handler for `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION`).

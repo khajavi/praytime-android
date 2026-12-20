@@ -58,7 +58,7 @@ private const val MAP_BASE_URL = "$MAP_ORIGIN/assets/map/"
 private const val TAG = "MapPickerScreen"
 
 /**
- * Interactive OpenStreetMap / Esri Satellite location picker using Kahoo's vendored Leaflet assets.
+ * Interactive OpenStreetMap / Esri Satellite location picker using vendored Leaflet assets.
  * Assets are served from a virtual HTTPS origin via [WebViewClient.shouldInterceptRequest] so
  * tile servers receive a valid HTTPS Referer header while keeping file access disabled.
  */

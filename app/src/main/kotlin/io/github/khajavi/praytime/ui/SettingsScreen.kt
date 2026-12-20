@@ -61,7 +61,7 @@ import io.github.khajavi.praytime.model.IranianCity
 import java.util.Locale
 
 /**
- * Settings Screen mirroring Kahoo's `/tsettings` and `/location` configurations:
+ * Settings Screen for location and calculation configurations:
  * city preset dropdown, GPS auto-detect, manual coordinate entry,
  * astronomical angle sliders, shadow ratio selector, and 18-row visibility checklist.
  */
@@ -326,7 +326,7 @@ private fun LocationSection(
                 color = MaterialTheme.colorScheme.primary
             )
 
-            // Interactive Map Picker Button (Kahoo Leaflet Map)
+            // Interactive Map Picker Button (Leaflet OSM Map)
             Button(
                 onClick = onOpenMapPicker,
                 modifier = Modifier.fillMaxWidth(),
@@ -470,7 +470,7 @@ private fun AstronomicalAnglesSection(
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             Text(
-                text = "🔭 تنظیم زاویه‌ها و محاسبات شرعی (مشابه /tsettings)",
+                text = "🔭 تنظیم زاویه‌ها و محاسبات شرعی",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary

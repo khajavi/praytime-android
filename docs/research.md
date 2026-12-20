@@ -1,12 +1,12 @@
-# Comprehensive Research: Prayer Times Calculation & Architecture in Kahoo (`/times`)
+# Comprehensive Research: Prayer Times Calculation & Architecture Reference (`/times`)
 
-This document provides a complete technical analysis of the `/times` implementation in `/home/milad/tmp/kahoo`. It serves as the architectural reference and specification for implementing the Android **`praytime-widget`**.
+This document provides a complete technical analysis of the `/times` implementation in the reference Python bot. It serves as the architectural reference and specification for implementing the Android **`praytime-widget`**.
 
 ---
 
 ## 1. System Overview & Entry Points
 
-In the `kahoo` codebase, the `/times` command and related features are partitioned into clean modular layers:
+In the reference codebase, the `/times` command and related features are partitioned into clean modular layers:
 
 ```mermaid
 flowchart TD
@@ -26,7 +26,7 @@ flowchart TD
     Router --> Calc
 
     Calc --> PrayTimePkg["praytime Package<br/>(Hamid Zarrabi-Zadeh Algorithm Port)"]
-    Calc --> Store["~/.kahoo_times.json<br/>(Per-chat Coordinates & Settings)"]
+    Calc --> Store["~/.praytime_times.json<br/>(Per-chat Coordinates & Settings)"]
 
     JobQueue["Application JobQueue<br/>(run_daily at 21:00 Tehran)"] --> DailyJob["services/calendar.py<br/>(daily_times)"]
     DailyJob --> Calc
@@ -60,9 +60,9 @@ If any recipients are saved or configured via `TIMES_CHAT_ID`, `ensure_daily_tim
 
 ## 2. Calculation Logic & Astronomical Engine
 
-Kahoo replicates the **18-row prayer times table of intime.ir** (اوقات شرعی ایران), an Iranian standard established by AliReza Moazami based on Dr. Hamid Zarrabi-Zadeh's **PrayTimes** algorithm.
+The reference engine replicates the **18-row prayer times table of intime.ir** (اوقات شرعی ایران), an Iranian standard established by AliReza Moazami based on Dr. Hamid Zarrabi-Zadeh's **PrayTimes** algorithm.
 
-Instead of scraping `intime.ir` over HTTP, Kahoo computes all times **locally and offline** using the Python `praytime` library (`praytime>=0.1.0`), supplemented with astronomical formulas for Shia-specific twilight markers, Asr shadow lengths, and night subdivisions.
+Instead of scraping `intime.ir` over HTTP, It computes all times **locally and offline** using the Python `praytime` library (`praytime>=0.1.0`), supplemented with astronomical formulas for Shia-specific twilight markers, Asr shadow lengths, and night subdivisions.
 
 ### 2.1 The Underlying `praytime` Library
 The `praytime` package is a faithful Python port of `praytimes.org` (`zarrabi/praytime` v3.2):
@@ -152,7 +152,7 @@ In `times_calc.py`:
 - Fixed to **`Asia/Tehran`** (`ZoneInfo("Asia/Tehran")`).
 - **Abolition of Daylight Saving Time**: Under Iranian law passed in 2022, **Iran permanently abolished DST on September 21, 2022**. `Asia/Tehran` is now permanently **UTC+03:30** without summer clock shifts.
 
-### 3.3 Storage Model (`~/.kahoo_times.json`)
+### 3.3 Storage Model (`~/.praytime_times.json`)
 Per-chat locations and setting overrides are saved in a local JSON document:
 ```json
 {
@@ -172,7 +172,7 @@ Per-chat locations and setting overrides are saved in a local JSON document:
 - **Fault-Tolerant Reads**: Corrupt or missing files return an empty dictionary and seamlessly fallback to `DEFAULT_LOCATION` and `DEFAULT_TIMES_SETTINGS`.
 
 ### 3.4 Interactive Map Picker (Mini App)
-Kahoo hosts a standalone Leaflet-based Telegram Mini App in `webapp/index.html` (served via Cloudflare Pages at `MAP_APP_URL`):
+The reference app hosts a standalone Leaflet-based Telegram Mini App in `webapp/index.html` (served via Cloudflare Pages at `MAP_APP_URL`):
 - Uses OpenStreetMap tiles with Esri World Imagery satellite layer option.
 - Draggable pin and map click events track coordinates to 6 decimal places.
 - Incorporates Telegram WebApp Haptic Feedback and geolocation (`navigator.geolocation` or `tg.LocationManager`).
@@ -189,7 +189,7 @@ The `/times` response is structured with HTML formatting and RTL Persian text:
 🕌 <b>اوقات شرعی — امروز</b>
 🗓 <b>هجری شمسی:</b> چهارشنبه ۷ آبان ۱۴۰۵
 🌍 <b>میلادی:</b> 28 October 2026
-📍 <a href="https://kahoo-map.pages.dev/?lat=35.702100&lon=51.395700">۳۵.۷۰۲۱، ۵۱.۳۹۵۷</a>
+📍 <a href="https://example.com/map/?lat=35.702100&lon=51.395700">۳۵.۷۰۲۱، ۵۱.۳۹۵۷</a>
 
 <b>امساک سحر</b>: ۰۴:۳۹:۱۰   -> ‏۱۹٫۵°
 <b>اذان صبح</b>: ۰۴:۴۸:۰۳   -> ‏۱۷٫۷°
@@ -232,9 +232,9 @@ A dynamic inline keyboard allows fine-grained customization:
 
 ---
 
-## 5. Auxiliary Services in Kahoo
+## 5. Auxiliary Calendar Services
 
-Kahoo contains two auxiliary calendar engines that complement prayer times in the `/today` command:
+The reference implementation contains two auxiliary calendar engines that complement prayer times in the `/today` command:
 
 ### 5.1 `day_events.py` — Hijri Calendar & Religious Observances
 - Reads `ghamari-1448.json` (scraped from Grand Ayatollah Makarem Shirazi's official calendar at `makarem.ir`).
@@ -280,7 +280,7 @@ flowchart TD
 ```
 
 ### 6.2 Next Prayer & Countdown Algorithm
-While Kahoo's Telegram bot prints a static table for a day, an Android home-screen widget requires a **live next prayer indicator and countdown**.
+While the reference Telegram bot prints a static table for a day, an Android home-screen widget requires a **live next prayer indicator and countdown**.
 
 #### Algorithm:
 1. At the current instant $T_{\text{now}}$ (Unix timestamp in seconds), compute today's 18 rows $R_{\text{today}}$ and tomorrow's 18 rows $R_{\text{tomorrow}}$.
