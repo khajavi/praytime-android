@@ -43,10 +43,11 @@ fun WidgetLayoutStandard(
     location: GeoLocation,
     nextInfo: NextPrayerInfo,
     rows: List<PrayerRow>,
+    customLabels: Map<String, String> = emptyMap(),
     modifier: GlanceModifier = GlanceModifier
 ) {
     val nextPrayer = nextInfo.nextPrayer
-    val nextShortName = WidgetFormatting.shortLabel(nextPrayer.key, nextPrayer.label)
+    val nextShortName = WidgetFormatting.shortLabel(nextPrayer.key, nextPrayer.label, customLabels)
 
     Box(
         modifier = modifier
@@ -125,6 +126,7 @@ fun WidgetLayoutStandard(
                                 isNext = prayer.key == nextPrayer.key,
                                 labelSp = 14,
                                 timeSp = 19,
+                                customLabels = customLabels,
                                 modifier = GlanceModifier.defaultWeight()
                             )
                         }
@@ -141,6 +143,7 @@ fun WidgetLayoutStandard(
                                 isNext = prayer.key == nextPrayer.key,
                                 labelSp = 13,
                                 timeSp = 16,
+                                customLabels = customLabels,
                                 modifier = GlanceModifier.defaultWeight()
                             )
                         }
@@ -170,6 +173,7 @@ fun WidgetLayoutStandard(
                                         isNext = prayer.key == nextPrayer.key,
                                         labelSp = labelSp,
                                         timeSp = timeSp,
+                                        customLabels = customLabels,
                                         modifier = GlanceModifier.defaultWeight()
                                     )
                                 }
@@ -192,6 +196,7 @@ fun WidgetLayoutStandard(
                                     CompactInlineItem(
                                         prayer = prayer,
                                         isNext = prayer.key == nextPrayer.key,
+                                        customLabels = customLabels,
                                         modifier = GlanceModifier.defaultWeight().padding(horizontal = 3.dp)
                                     )
                                 }
@@ -210,10 +215,11 @@ private fun PrayerTile(
     isNext: Boolean,
     labelSp: Int,
     timeSp: Int,
+    customLabels: Map<String, String> = emptyMap(),
     modifier: GlanceModifier = GlanceModifier
 ) {
     val isActive = prayer.isActive
-    val label = WidgetFormatting.shortLabel(prayer.key, prayer.label)
+    val label = WidgetFormatting.shortLabel(prayer.key, prayer.label, customLabels)
 
     Box(
         modifier = modifier
@@ -269,6 +275,7 @@ private fun PrayerTile(
 private fun CompactInlineItem(
     prayer: PrayerRow,
     isNext: Boolean,
+    customLabels: Map<String, String> = emptyMap(),
     modifier: GlanceModifier = GlanceModifier
 ) {
     val isActive = prayer.isActive
@@ -302,7 +309,7 @@ private fun CompactInlineItem(
             )
             Spacer(modifier = GlanceModifier.width(6.dp))
             Text(
-                text = WidgetFormatting.shortLabel(prayer.key, prayer.label),
+                text = WidgetFormatting.shortLabel(prayer.key, prayer.label, customLabels),
                 style = TextStyle(
                     color = ColorProvider(
                         when {

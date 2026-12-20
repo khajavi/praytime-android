@@ -73,6 +73,7 @@ class PrayTimeWidget : GlanceAppWidget() {
                         context = currentContext,
                         location = location,
                         nextInfo = nextInfo,
+                        customLabels = savedSettings.customLabels,
                         modifier = GlanceModifier.fillMaxSize()
                     )
                 }
@@ -82,6 +83,7 @@ class PrayTimeWidget : GlanceAppWidget() {
                         location = location,
                         nextInfo = nextInfo,
                         rows = widgetRows,
+                        customLabels = savedSettings.customLabels,
                         modifier = GlanceModifier.fillMaxSize()
                     )
                 }
@@ -92,6 +94,7 @@ class PrayTimeWidget : GlanceAppWidget() {
                         location = location,
                         nextInfo = nextInfo,
                         rows = widgetRows,
+                        customLabels = savedSettings.customLabels,
                         modifier = GlanceModifier.fillMaxSize()
                     )
                 }

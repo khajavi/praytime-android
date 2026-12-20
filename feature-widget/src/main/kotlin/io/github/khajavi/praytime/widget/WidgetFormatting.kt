@@ -1,6 +1,7 @@
 package io.github.khajavi.praytime.widget
 
 import io.github.khajavi.praytime.data.calendar.PersianDigits
+import io.github.khajavi.praytime.model.CalculationSettings
 import io.github.khajavi.praytime.model.PrayerRow
 
 /**
@@ -8,34 +9,24 @@ import io.github.khajavi.praytime.model.PrayerRow
  */
 object WidgetFormatting {
 
-    fun shortLabel(key: String, fallback: String): String = when (key) {
-        "imsak" -> "امساک"
-        "fajr" -> "صبح"
-        "sobh" -> "نماز صبح"
-        "pfsbh" -> "پ.ف صبح"
-        "sunrise" -> "طلوع"
-        "zohr" -> "ظهر"
-        "asr27" -> "۲ قدم"
-        "asr47" -> "۴ قدم"
-        "asr67" -> "۶ قدم"
-        "asr1" -> "مثل"
-        "asr2" -> "مثلین"
-        "sunset" -> "غروب"
-        "maghreb" -> "مغرب"
-        "esha" -> "عشاء"
-        "pmghrb" -> "پ.ف مسافر"
-        "pfesha" -> "پ.ف عشاء"
-        "nimshab" -> "نیمه‌شب"
-        "doa" -> "دعا"
-        else -> fallback
-    }
+    fun shortLabel(
+        key: String,
+        fallback: String,
+        customLabels: Map<String, String> = emptyMap()
+    ): String = customLabels[key]?.takeIf { it.isNotBlank() }
+        ?: CalculationSettings.DEFAULT_SHORT_LABELS[key]
+        ?: fallback
 
-    fun fullWidgetLabel(row: PrayerRow): String = when (row.key) {
-        "esha" -> "پایان فضیلت مغرب / عشاء"
-        "pmghrb" -> "پایان فضیلت مغرب مسافر"
-        "doa" -> "انتهای زمان دعا"
-        else -> row.label
-    }
+    fun fullWidgetLabel(
+        row: PrayerRow,
+        customLabels: Map<String, String> = emptyMap()
+    ): String = customLabels[row.key]?.takeIf { it.isNotBlank() }
+        ?: when (row.key) {
+            "esha" -> "پایان فضیلت مغرب / عشاء"
+            "pmghrb" -> "پایان فضیلت مغرب مسافر"
+            "doa" -> "انتهای زمان دعا"
+            else -> row.label
+        }
 
     /**
      * Rounds remaining time to a concise minute-level Persian string so static widgets

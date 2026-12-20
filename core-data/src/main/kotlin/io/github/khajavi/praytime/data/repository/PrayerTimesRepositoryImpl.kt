@@ -131,9 +131,10 @@ class PrayerTimesRepositoryImpl(
             results.map { res ->
                 val timeMillis = res.timestampSeconds * 1000L
                 val timeFormattedFa = PersianDigits.toPersian(res.formattedTime)
+                val customLabel = settings.customLabels[res.key]?.takeIf { it.isNotBlank() }
                 PrayerRow(
                     key = res.key,
-                    label = res.labelFa,
+                    label = customLabel ?: res.labelFa,
                     paramDisplay = res.parameterDisplay,
                     timestamp = timeMillis,
                     timeFormatted = timeFormattedFa,

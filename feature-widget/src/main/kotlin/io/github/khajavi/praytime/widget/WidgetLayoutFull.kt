@@ -45,6 +45,7 @@ fun WidgetLayoutFull(
     location: GeoLocation,
     nextInfo: NextPrayerInfo,
     rows: List<PrayerRow>,
+    customLabels: Map<String, String> = emptyMap(),
     modifier: GlanceModifier = GlanceModifier
 ) {
     val dateHeader = PersianCalendarHelper.formatFullDate(date)
@@ -117,7 +118,7 @@ fun WidgetLayoutFull(
                 items(rows) { row ->
                     val isActive = row.isActive
                     val isNext = row.key == nextInfo.nextPrayer.key
-                    val label = WidgetFormatting.fullWidgetLabel(row)
+                    val label = WidgetFormatting.fullWidgetLabel(row, customLabels)
 
                     Box(
                         modifier = GlanceModifier

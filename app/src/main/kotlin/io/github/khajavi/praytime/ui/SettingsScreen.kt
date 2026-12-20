@@ -4,19 +4,13 @@ import android.Manifest
 import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -24,7 +18,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -34,10 +27,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuAnchorType
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -55,15 +46,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
-import io.github.khajavi.praytime.data.calendar.PersianDigits
 import io.github.khajavi.praytime.model.CalculationSettings
 import io.github.khajavi.praytime.model.IranianCity
 import java.util.Locale
 
 /**
  * Settings Screen for location and calculation configurations:
- * city preset dropdown, GPS auto-detect, manual coordinate entry,
- * astronomical angle sliders, shadow ratio selector, and 18-row visibility checklist.
+ * city preset dropdown, GPS auto-detect, interactive map picker, manual coordinate entry,
+ * seconds display toggle, and unified per-key customization for all 18 prayer times.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -75,6 +65,7 @@ fun SettingsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+    var expandedKey by remember { mutableStateOf<String?>(null) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -195,18 +186,7 @@ fun SettingsScreen(
                 )
             }
 
-            // SECTION 2: Astronomical Angle Sliders
-            item {
-                AstronomicalAnglesSection(
-                    settings = uiState.settings,
-                    onUpdateAngle = { im, fj, sb, pf, mg, es ->
-                        viewModel.updateAngle(im, fj, sb, pf, mg, es)
-                    },
-                    onUpdateShadow = { viewModel.setAsrShadowRatio(it) }
-                )
-            }
-
-            // SECTION 3: Display Settings
+            // SECTION 2: Display Settings
             item {
                 DisplaySection(
                     settings = uiState.settings,
@@ -214,55 +194,33 @@ fun SettingsScreen(
                 )
             }
 
-            // SECTION 4: Widget Row Visibility Checklist
-            item {
-                RowVisibilitySection(
-                    title = "🧩 ردیف‌های نمایشی در ویجت",
-                    subtitle = "انتخاب کنید کدام اوقات در ویجت صفحه اصلی نمایش داده شوند (موارد کمتر = فونت بزرگ‌تر).",
-                    visibleKeys = uiState.settings.widgetVisibleKeys,
-                    onToggleRow = { viewModel.toggleWidgetRowVisibility(it) },
-                    presetActions = {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            OutlinedButton(
-                                onClick = { viewModel.setWidgetVisibleRows(CalculationSettings.DEFAULT_WIDGET_KEYS) },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(10.dp)
-                            ) {
-                                Text("اصلی (۶ مورد)", style = MaterialTheme.typography.labelMedium)
-                            }
-                            OutlinedButton(
-                                onClick = {
-                                    viewModel.setWidgetVisibleRows(setOf("fajr", "sunrise", "zohr", "maghreb"))
-                                },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(10.dp)
-                            ) {
-                                Text("خلاصه (۴ مورد)", style = MaterialTheme.typography.labelMedium)
-                            }
-                            OutlinedButton(
-                                onClick = { viewModel.setWidgetVisibleRows(CalculationSettings.ALL_KEYS) },
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(10.dp)
-                            ) {
-                                Text("همه (۱۸)", style = MaterialTheme.typography.labelMedium)
-                            }
-                        }
+            // SECTION 3: Unified 18-Key Prayer Settings
+            prayerKeysSettingsItems(
+                settings = uiState.settings,
+                expandedKey = expandedKey,
+                onToggleExpand = { key ->
+                    expandedKey = if (expandedKey == key) null else key
+                },
+                onToggleAppVisibility = { viewModel.toggleRowVisibility(it) },
+                onToggleWidgetVisibility = { viewModel.toggleWidgetRowVisibility(it) },
+                onSetWidgetPreset = { viewModel.setWidgetVisibleRows(it) },
+                onUpdateCustomLabel = { key, label -> viewModel.updateCustomLabel(key, label) },
+                onUpdateAngle = { key, angle ->
+                    when (key) {
+                        "imsak" -> viewModel.updateAngle(imsak = angle)
+                        "fajr" -> viewModel.updateAngle(fajr = angle)
+                        "sobh" -> viewModel.updateAngle(sobh = angle)
+                        "pfsbh" -> viewModel.updateAngle(pfsbh = angle)
+                        "maghreb" -> viewModel.updateAngle(maghreb = angle)
+                        "esha" -> viewModel.updateAngle(esha = angle)
                     }
-                )
-            }
-
-            // SECTION 5: App Row Visibility Checklist
-            item {
-                RowVisibilitySection(
-                    title = "📋 مدیریت نمایش ردیف‌ها در برنامه (۱۸ ردیف)",
-                    subtitle = null,
-                    visibleKeys = uiState.settings.visibleKeys,
-                    onToggleRow = { viewModel.toggleRowVisibility(it) }
-                )
-            }
+                },
+                onUpdateAsrShadowRatio = { viewModel.setAsrShadowRatio(it) },
+                onUpdateNightBounds = { key, start, end ->
+                    viewModel.updateNightBounds(key, start, end)
+                },
+                onResetRow = { viewModel.resetRowToDefault(it) }
+            )
 
             // Reset Button
             item {
@@ -484,187 +442,6 @@ private fun LocationSection(
 }
 
 @Composable
-private fun AstronomicalAnglesSection(
-    settings: CalculationSettings,
-    onUpdateAngle: (Double?, Double?, Double?, Double?, Double?, Double?) -> Unit,
-    onUpdateShadow: (Double) -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Text(
-                text = "🔭 تنظیم زاویه‌ها و محاسبات شرعی",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-
-            // Fajr
-            AngleSliderRow(
-                label = "اذان صبح (زاویه انحطاط خورشید)",
-                angle = settings.fajrAngle,
-                range = 10f..25f,
-                onAngleChange = { onUpdateAngle(null, it, null, null, null, null) }
-            )
-
-            // Imsak
-            AngleSliderRow(
-                label = "امساک سحر",
-                angle = settings.imsakAngle,
-                range = 15f..25f,
-                onAngleChange = { onUpdateAngle(it, null, null, null, null, null) }
-            )
-
-            // Maghreb
-            AngleSliderRow(
-                label = "اذان مغرب (حمره مشرقیه)",
-                angle = settings.maghrebAngle,
-                range = 3f..10f,
-                onAngleChange = { onUpdateAngle(null, null, null, null, it, null) }
-            )
-
-            // Esha
-            AngleSliderRow(
-                label = "شروع فضیلت عشاء (الشفق)",
-                angle = settings.eshaAngle,
-                range = 10f..20f,
-                onAngleChange = { onUpdateAngle(null, null, null, null, null, it) }
-            )
-
-            HorizontalDivider()
-
-            // Asr Shadow Ratio
-            Text(
-                text = "نسبت سایه شاخص برای نماز عصر:",
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.Medium
-            )
-
-            val ratios = listOf(
-                (2.0 / 7.0) to "۲/۷ (معیار ۲ قدم)",
-                (4.0 / 7.0) to "۴/۷ (معیار ۴ قدم)",
-                (6.0 / 7.0) to "۶/۷ (معیار ۶ قدم)",
-                1.0 to "۱٫۰ (مثل)",
-                2.0 to "۲٫۰ (مثلین)"
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                ratios.take(3).forEach { (ratio, label) ->
-                    val selected = Math.abs(settings.asrShadowRatio - ratio) < 0.01
-                    FilterChipButton(
-                        text = label,
-                        selected = selected,
-                        onClick = { onUpdateShadow(ratio) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                ratios.drop(3).forEach { (ratio, label) ->
-                    val selected = Math.abs(settings.asrShadowRatio - ratio) < 0.01
-                    FilterChipButton(
-                        text = label,
-                        selected = selected,
-                        onClick = { onUpdateShadow(ratio) },
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AngleSliderRow(
-    label: String,
-    angle: Double,
-    range: ClosedFloatingPointRange<Float>,
-    onAngleChange: (Double) -> Unit
-) {
-    val angleDisplay = PersianDigits.isolateRtlDegree(String.format(Locale.US, "%.1f", angle))
-
-    Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(text = label, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                text = angleDisplay,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
-        }
-
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(
-                onClick = { onAngleChange((angle - 0.1).coerceIn(range.start.toDouble(), range.endInclusive.toDouble())) }
-            ) {
-                Text(text = "-", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            }
-
-            Slider(
-                value = angle.toFloat(),
-                onValueChange = { onAngleChange(it.toDouble()) },
-                valueRange = range,
-                modifier = Modifier.weight(1f)
-            )
-
-            IconButton(
-                onClick = { onAngleChange((angle + 0.1).coerceIn(range.start.toDouble(), range.endInclusive.toDouble())) }
-            ) {
-                Text(text = "+", fontSize = 20.sp, fontWeight = FontWeight.Bold)
-            }
-        }
-    }
-}
-
-@Composable
-private fun FilterChipButton(
-    text: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    if (selected) {
-        Button(
-            onClick = onClick,
-            modifier = modifier,
-            shape = RoundedCornerShape(10.dp)
-        ) {
-            Text(text = text, style = MaterialTheme.typography.labelSmall)
-        }
-    } else {
-        OutlinedButton(
-            onClick = onClick,
-            modifier = modifier,
-            shape = RoundedCornerShape(10.dp)
-        ) {
-            Text(text = text, style = MaterialTheme.typography.labelSmall)
-        }
-    }
-}
-
-@Composable
 private fun DisplaySection(
     settings: CalculationSettings,
     onToggleSeconds: (Boolean) -> Unit
@@ -700,99 +477,6 @@ private fun DisplaySection(
                     checked = settings.includeSeconds,
                     onCheckedChange = onToggleSeconds
                 )
-            }
-        }
-    }
-}
-
-@Composable
-private fun RowVisibilitySection(
-    title: String,
-    subtitle: String?,
-    visibleKeys: Set<String>,
-    onToggleRow: (String) -> Unit,
-    presetActions: (@Composable () -> Unit)? = null
-) {
-    val allRowLabels = listOf(
-        "imsak" to "امساک سحر",
-        "fajr" to "اذان صبح",
-        "sobh" to "نماز صبح",
-        "pfsbh" to "پایان فضیلت صبح",
-        "sunrise" to "طلوع آفتاب",
-        "zohr" to "ظهر",
-        "asr27" to "۲ قدم (عصر ۲/۷)",
-        "asr47" to "۴ قدم (عصر ۴/۷)",
-        "asr67" to "۶ قدم (عصر ۶/۷)",
-        "asr1" to "مثل",
-        "asr2" to "مثلین",
-        "sunset" to "غروب آفتاب",
-        "maghreb" to "مغرب",
-        "esha" to "پایان فضیلت مغرب و شروع فضیلت عشاء",
-        "pmghrb" to "پایان فضیلت مغرب برای مسافر",
-        "pfesha" to "پایان فضیلت عشاء",
-        "nimshab" to "نیمه‌شب شرعی",
-        "doa" to "یک‌ششم نیمه‌دوم شب (انتهای زمان دعا)"
-    )
-
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f)
-                )
-                Text(
-                    text = "${PersianDigits.toPersian(visibleKeys.size.toString())} از ۱۸",
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            presetActions?.invoke()
-
-            allRowLabels.forEach { (key, label) ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onToggleRow(key) }
-                        .padding(vertical = 2.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Checkbox(
-                        checked = key in visibleKeys,
-                        onCheckedChange = { onToggleRow(key) }
-                    )
-                }
             }
         }
     }

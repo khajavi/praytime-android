@@ -310,6 +310,67 @@ class SettingsViewModel(
         }
     }
 
+    fun updateCustomLabel(key: String, label: String) {
+        viewModelScope.launch {
+            val current = settingsRepository.getSettings()
+            val trimmed = label.trim()
+            val defaultShort = CalculationSettings.DEFAULT_SHORT_LABELS[key]
+            val updatedLabels = current.customLabels.toMutableMap().apply {
+                if (trimmed.isEmpty() || trimmed == defaultShort) {
+                    remove(key)
+                } else {
+                    put(key, trimmed)
+                }
+            }
+            settingsRepository.updateSettings(current.copy(customLabels = updatedLabels))
+            notifyWidgetAndScheduler(rescheduleMidnight = false)
+        }
+    }
+
+    fun updateNightBounds(key: String, startAngle: Double?, endAngle: Double?) {
+        viewModelScope.launch {
+            val current = settingsRepository.getSettings()
+            val updatedStarts = current.nightStartAngles.toMutableMap().apply {
+                if (startAngle != null) put(key, startAngle.coerceIn(0.0, 25.0))
+            }
+            val updatedEnds = current.nightEndAngles.toMutableMap().apply {
+                if (endAngle != null) put(key, endAngle.coerceIn(0.0, 25.0))
+            }
+            settingsRepository.updateSettings(
+                current.copy(
+                    nightStartAngles = updatedStarts,
+                    nightEndAngles = updatedEnds
+                )
+            )
+            notifyWidgetAndScheduler(rescheduleMidnight = false)
+        }
+    }
+
+    fun resetRowToDefault(key: String) {
+        viewModelScope.launch {
+            val current = settingsRepository.getSettings()
+            val updatedLabels = current.customLabels - key
+            val updatedStarts = current.nightStartAngles - key
+            val updatedEnds = current.nightEndAngles - key
+            val updated = when (key) {
+                "imsak" -> current.copy(imsakAngle = 19.5, customLabels = updatedLabels)
+                "fajr" -> current.copy(fajrAngle = 17.7, customLabels = updatedLabels)
+                "sobh" -> current.copy(sobhAngle = 15.0, customLabels = updatedLabels)
+                "pfsbh" -> current.copy(pfsbhAngle = 12.0, customLabels = updatedLabels)
+                "maghreb" -> current.copy(maghrebAngle = 4.5, customLabels = updatedLabels)
+                "esha" -> current.copy(eshaAngle = 13.0, customLabels = updatedLabels)
+                "asr27" -> current.copy(asrShadowRatio = 2.0 / 7.0, customLabels = updatedLabels)
+                else -> current.copy(
+                    customLabels = updatedLabels,
+                    nightStartAngles = updatedStarts,
+                    nightEndAngles = updatedEnds
+                )
+            }
+            settingsRepository.updateSettings(updated)
+            notifyWidgetAndScheduler(rescheduleMidnight = false)
+        }
+    }
+
     fun resetToDefaults() {
         viewModelScope.launch {
             settingsRepository.resetToDefaults()

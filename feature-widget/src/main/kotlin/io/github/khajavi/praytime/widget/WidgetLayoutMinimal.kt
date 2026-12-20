@@ -35,10 +35,11 @@ fun WidgetLayoutMinimal(
     context: Context,
     location: GeoLocation,
     nextInfo: NextPrayerInfo,
+    customLabels: Map<String, String> = emptyMap(),
     modifier: GlanceModifier = GlanceModifier
 ) {
     val nextPrayer = nextInfo.nextPrayer
-    val shortName = WidgetFormatting.shortLabel(nextPrayer.key, nextPrayer.label)
+    val shortName = WidgetFormatting.shortLabel(nextPrayer.key, nextPrayer.label, customLabels)
     val remaining = WidgetFormatting.formatCoarseRemaining(nextInfo.remainingMillis)
 
     Box(

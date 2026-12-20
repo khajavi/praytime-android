@@ -41,9 +41,29 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         val INCLUDE_SECONDS = booleanPreferencesKey("include_seconds")
         val VISIBLE_KEYS = stringSetPreferencesKey("visible_keys")
         val WIDGET_VISIBLE_KEYS = stringSetPreferencesKey("widget_visible_keys")
+
+        fun customLabel(key: String) = stringPreferencesKey("label_$key")
+        fun nightStart(key: String) = doublePreferencesKey("night_start_$key")
+        fun nightEnd(key: String) = doublePreferencesKey("night_end_$key")
     }
 
     override val settingsFlow: Flow<CalculationSettings> = context.dataStore.data.map { prefs ->
+        val customLabels = buildMap {
+            CalculationSettings.ALL_KEYS.forEach { key ->
+                prefs[Keys.customLabel(key)]?.takeIf { it.isNotBlank() }?.let { put(key, it) }
+            }
+        }
+        val nightStarts = buildMap {
+            CalculationSettings.NIGHT_KEYS.forEach { key ->
+                prefs[Keys.nightStart(key)]?.let { put(key, it) }
+            }
+        }
+        val nightEnds = buildMap {
+            CalculationSettings.NIGHT_KEYS.forEach { key ->
+                prefs[Keys.nightEnd(key)]?.let { put(key, it) }
+            }
+        }
+
         CalculationSettings(
             imsakAngle = prefs[Keys.IMSAK_ANGLE] ?: 19.5,
             fajrAngle = prefs[Keys.FAJR_ANGLE] ?: 17.7,
@@ -54,7 +74,10 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
             asrShadowRatio = prefs[Keys.ASR_SHADOW_RATIO] ?: (2.0 / 7.0),
             includeSeconds = prefs[Keys.INCLUDE_SECONDS] ?: false,
             visibleKeys = prefs[Keys.VISIBLE_KEYS] ?: CalculationSettings.ALL_KEYS,
-            widgetVisibleKeys = prefs[Keys.WIDGET_VISIBLE_KEYS] ?: CalculationSettings.DEFAULT_WIDGET_KEYS
+            widgetVisibleKeys = prefs[Keys.WIDGET_VISIBLE_KEYS] ?: CalculationSettings.DEFAULT_WIDGET_KEYS,
+            customLabels = customLabels,
+            nightStartAngles = nightStarts,
+            nightEndAngles = nightEnds
         )
     }
 
@@ -86,6 +109,20 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
             prefs[Keys.INCLUDE_SECONDS] = settings.includeSeconds
             prefs[Keys.VISIBLE_KEYS] = settings.visibleKeys
             prefs[Keys.WIDGET_VISIBLE_KEYS] = settings.widgetVisibleKeys
+
+            CalculationSettings.ALL_KEYS.forEach { key ->
+                val label = settings.customLabels[key]?.trim().orEmpty()
+                val prefKey = Keys.customLabel(key)
+                if (label.isNotEmpty()) prefs[prefKey] = label else prefs.remove(prefKey)
+            }
+            CalculationSettings.NIGHT_KEYS.forEach { key ->
+                val startKey = Keys.nightStart(key)
+                val endKey = Keys.nightEnd(key)
+                val startVal = settings.nightStartAngles[key]
+                val endVal = settings.nightEndAngles[key]
+                if (startVal != null) prefs[startKey] = startVal else prefs.remove(startKey)
+                if (endVal != null) prefs[endKey] = endVal else prefs.remove(endKey)
+            }
         }
     }
 

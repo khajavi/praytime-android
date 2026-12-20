@@ -251,4 +251,39 @@ class PrayerTimesRepositoryTest {
         assertThat(rows["nimshab"]?.timeFormatted).isEqualTo("۲۳:۱۳")
         assertThat(rows["doa"]?.timeFormatted).isEqualTo("۰۰:۱۵")
     }
+
+    @Test
+    fun `customLabels override row labels while blank values fall back to default`() {
+        val settings = CalculationSettings(
+            customLabels = mapOf(
+                "fajr" to "سحر سفارشی",
+                "maghreb" to "   "
+            )
+        )
+        val rows = repository.getPrayerTimesForDate(testDate, tehranLocation, settings)
+            .associateBy { it.key }
+
+        assertThat(rows["fajr"]?.label).isEqualTo("سحر سفارشی")
+        assertThat(rows["maghreb"]?.label).isEqualTo("مغرب")
+        assertThat(rows["zohr"]?.label).isEqualTo("ظهر")
+    }
+
+    @Test
+    fun `per-key nightEndAngles shift only targeted night row`() {
+        val defaultRows = repository.getPrayerTimesForDate(
+            testDate, tehranLocation, CalculationSettings(includeSeconds = true)
+        ).associateBy { it.key }
+
+        val customRows = repository.getPrayerTimesForDate(
+            testDate, tehranLocation,
+            CalculationSettings(
+                includeSeconds = true,
+                nightEndAngles = mapOf("nimshab" to 0.0)
+            )
+        ).associateBy { it.key }
+
+        assertThat(customRows["nimshab"]?.timestamp).isNotEqualTo(defaultRows["nimshab"]?.timestamp)
+        assertThat(customRows["pfesha"]?.timestamp).isEqualTo(defaultRows["pfesha"]?.timestamp)
+        assertThat(customRows["doa"]?.timestamp).isEqualTo(defaultRows["doa"]?.timestamp)
+    }
 }

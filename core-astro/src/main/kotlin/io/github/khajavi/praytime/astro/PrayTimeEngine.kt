@@ -19,6 +19,15 @@ data class GeoLocation(
 )
 
 /**
+ * Custom night start/end depression angles (degrees below horizon) for a night subdivision row.
+ * A value of 0.0 represents sunset (for start) or sunrise (for end).
+ */
+data class NightBounds(
+    val startAngle: Double = 0.0,
+    val endAngle: Double = 19.5
+)
+
+/**
  * Calculation parameters and display options.
  * Matches intime.ir default settings.
  */
@@ -31,6 +40,7 @@ data class CalculationSettings(
     val eshaAngle: Double = 13.0,
     val nightStartAngle: Double = 0.0,
     val nightEndAngle: Double = 19.5,
+    val nightBounds: Map<String, NightBounds> = emptyMap(),
     val asr27Ratio: Double = 2.0 / 7.0,
     val asr47Ratio: Double = 4.0 / 7.0,
     val asr67Ratio: Double = 6.0 / 7.0,
@@ -282,35 +292,47 @@ class PrayTimeEngine(
             utcMidnightMs
         )
 
-        // 7. Shia Night Subdivisions
-        // Night Start: sunset or custom dusk depression angle
-        val nightStart = if (settings.nightStartAngle == 0.0) {
-            sunsetSec
-        } else {
-            toSec(
-                SolarCoordinates.angleTime(settings.nightStartAngle, 18.0, 1, utcMidnightMs, lat, lon),
-                utcMidnightMs
-            )
+        // 7. Shia Night Subdivisions (supports per-row start/end depression angles)
+        val nightStartCache = mutableMapOf<Double, Double>()
+        val nightEndCache = mutableMapOf<Double, Double>()
+
+        fun resolveNightStart(angle: Double): Double = nightStartCache.getOrPut(angle) {
+            if (angle == 0.0) {
+                sunsetSec
+            } else {
+                toSec(
+                    SolarCoordinates.angleTime(angle, 18.0, 1, utcMidnightMs, lat, lon),
+                    utcMidnightMs
+                )
+            }
         }
 
-        // Night End: on the next calendar day (D+1), sunrise or dawn angle (default 19.5°)
-        val nightEnd = if (settings.nightEndAngle == 0.0) {
-            toSec(
-                SolarCoordinates.angleTime(SolarCoordinates.HORIZON, 6.0, -1, nextUtcMidnightMs, lat, lon),
-                nextUtcMidnightMs
-            )
-        } else {
-            toSec(
-                SolarCoordinates.angleTime(settings.nightEndAngle, 5.0, -1, nextUtcMidnightMs, lat, lon),
-                nextUtcMidnightMs
-            )
+        fun resolveNightEnd(angle: Double): Double = nightEndCache.getOrPut(angle) {
+            if (angle == 0.0) {
+                toSec(
+                    SolarCoordinates.angleTime(SolarCoordinates.HORIZON, 6.0, -1, nextUtcMidnightMs, lat, lon),
+                    nextUtcMidnightMs
+                )
+            } else {
+                toSec(
+                    SolarCoordinates.angleTime(angle, 5.0, -1, nextUtcMidnightMs, lat, lon),
+                    nextUtcMidnightMs
+                )
+            }
         }
 
-        val nightDuration = nightEnd - nightStart
-        raw["pmghrb"] = nightStart + nightDuration * 0.25
-        raw["pfesha"] = nightStart + nightDuration * (1.0 / 3.0)
-        raw["nimshab"] = nightStart + nightDuration * 0.5
-        raw["doa"] = nightStart + nightDuration * (7.0 / 12.0)
+        fun computeNightFraction(key: String, fraction: Double): Double {
+            val bounds = settings.nightBounds[key]
+                ?: NightBounds(settings.nightStartAngle, settings.nightEndAngle)
+            val start = resolveNightStart(bounds.startAngle)
+            val end = resolveNightEnd(bounds.endAngle)
+            return start + (end - start) * fraction
+        }
+
+        raw["pmghrb"] = computeNightFraction("pmghrb", 0.25)
+        raw["pfesha"] = computeNightFraction("pfesha", 1.0 / 3.0)
+        raw["nimshab"] = computeNightFraction("nimshab", 0.5)
+        raw["doa"] = computeNightFraction("doa", 7.0 / 12.0)
 
         return raw
     }

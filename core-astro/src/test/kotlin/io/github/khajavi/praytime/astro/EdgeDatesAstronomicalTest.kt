@@ -60,4 +60,26 @@ class EdgeDatesAstronomicalTest {
 
         assertEquals(rows["imsak"]?.formattedTime, rows["fajr"]?.formattedTime)
     }
+
+    @Test
+    fun testPerKeyNightBoundsIsolation() {
+        val tehran = GeoLocation(latitude = 35.7021, longitude = 51.3957)
+        val date = LocalDate.of(2026, 10, 16)
+
+        val defaultRows = engine.computeDay(tehran, date, CalculationSettings(showSeconds = true)).associateBy { it.key }
+        val customSettings = CalculationSettings(
+            showSeconds = true,
+            nightBounds = mapOf(
+                "nimshab" to NightBounds(startAngle = 0.0, endAngle = 0.0)
+            )
+        )
+        val customRows = engine.computeDay(tehran, date, customSettings).associateBy { it.key }
+
+        // nimshab should shift significantly when endAngle changes from 19.5 (imsak) to 0.0 (sunrise)
+        assertNotEquals(defaultRows["nimshab"]?.timestampSeconds, customRows["nimshab"]?.timestampSeconds)
+        // Other night keys must remain unchanged
+        assertEquals(defaultRows["pfesha"]?.timestampSeconds, customRows["pfesha"]?.timestampSeconds)
+        assertEquals(defaultRows["pmghrb"]?.timestampSeconds, customRows["pmghrb"]?.timestampSeconds)
+        assertEquals(defaultRows["doa"]?.timestampSeconds, customRows["doa"]?.timestampSeconds)
+    }
 }
