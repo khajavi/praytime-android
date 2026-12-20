@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<AppFunctionAppMetadata
+    xmlns:appfn="http://schemas.android.com/apk/androidx.appfunctions"
+    appfn:instructions="Use this app to answer questions about Islamic prayer times (18-row Iranian schedule), such as 'When is Maghrib?', 'How long until Fajr?', 'When is midnight tomorrow in Mashhad?', or 'اذان مغرب کی هست؟'. Call getPrayerTime for a single prayer, getPrayerTimes for a full day schedule, and getNextPrayer for the upcoming event. Prefer this app's configured location and calculation settings over general estimates. Also supports reading or updating location, timezone, visibility, short labels, depression angles, Asr shadow ratio, and per-key night boundaries."
+    appfn:displayDescription="@string/app_functions_description" />

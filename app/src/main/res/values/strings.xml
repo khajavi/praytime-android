@@ -2,4 +2,5 @@
 <resources>
     <string name="app_name">اوقات شرعی</string>
     <string name="widget_name">اوقات شرعی</string>
+    <string name="app_functions_description">Query prayer times and customize location, angles, labels, and widget visibility.</string>
 </resources>

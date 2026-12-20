@@ -3,8 +3,7 @@ package io.github.khajavi.praytime
 import android.app.Application
 import io.github.khajavi.praytime.background.DailyMidnightWorker
 import io.github.khajavi.praytime.background.ExactAlarmScheduler
-import io.github.khajavi.praytime.data.DataStoreSettingsRepository
-import io.github.khajavi.praytime.data.repository.PrayerTimesRepositoryImpl
+import io.github.khajavi.praytime.di.AppContainer
 import io.github.khajavi.praytime.model.CalculationSettings
 import io.github.khajavi.praytime.model.GeoLocation
 import io.github.khajavi.praytime.widget.WidgetDataProvider
@@ -17,16 +16,17 @@ import java.time.ZoneId
 /**
  * Main Application class for PrayTime.
  * Initializes daily background workers, schedules exact boundary alarms on startup,
- * and exposes persisted settings to Glance widgets via [WidgetDataProvider].
+ * hosts the shared [AppContainer], and exposes persisted settings to Glance widgets via [WidgetDataProvider].
  */
 class PrayTimeApplication : Application(), WidgetDataProvider {
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val settingsRepository by lazy { DataStoreSettingsRepository(this) }
 
-    override suspend fun getLocation(): GeoLocation = settingsRepository.getLocation()
+    val container: AppContainer by lazy { AppContainer(this) }
 
-    override suspend fun getSettings(): CalculationSettings = settingsRepository.getSettings()
+    override suspend fun getLocation(): GeoLocation = container.settingsRepository.getLocation()
+
+    override suspend fun getSettings(): CalculationSettings = container.settingsRepository.getSettings()
 
     override fun onCreate() {
         super.onCreate()
@@ -34,9 +34,9 @@ class PrayTimeApplication : Application(), WidgetDataProvider {
         // Load saved location & settings to schedule midnight worker and exact boundary alarm
         applicationScope.launch {
             try {
-                val repository = PrayerTimesRepositoryImpl()
-                val location = settingsRepository.getLocation()
-                val settings = settingsRepository.getSettings()
+                val repository = container.prayerTimesRepository
+                val location = container.settingsRepository.getLocation()
+                val settings = container.settingsRepository.getSettings()
                 val zoneId = runCatching { ZoneId.of(location.timeZoneId) }.getOrDefault(ZoneId.systemDefault())
 
                 // 1. Enqueue midnight rollover background worker for the saved location timezone

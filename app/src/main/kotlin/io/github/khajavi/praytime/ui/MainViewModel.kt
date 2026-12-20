@@ -3,6 +3,7 @@ package io.github.khajavi.praytime.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.khajavi.praytime.PrayTimeApplication
 import io.github.khajavi.praytime.data.DataStoreSettingsRepository
 import io.github.khajavi.praytime.data.repository.PrayerTimesRepository
 import io.github.khajavi.praytime.data.repository.PrayerTimesRepositoryImpl
@@ -45,8 +46,8 @@ class MainViewModel(
 
     constructor(application: Application) : this(
         application,
-        PrayerTimesRepositoryImpl(),
-        DataStoreSettingsRepository(application)
+        (application as? PrayTimeApplication)?.container?.prayerTimesRepository ?: PrayerTimesRepositoryImpl(),
+        (application as? PrayTimeApplication)?.container?.settingsRepository ?: DataStoreSettingsRepository(application)
     )
 
     private var currentZoneId: ZoneId = ZoneId.of(GeoLocation.TEHRAN.timeZoneId)
