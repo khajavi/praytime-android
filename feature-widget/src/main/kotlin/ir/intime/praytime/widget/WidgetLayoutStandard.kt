@@ -25,6 +25,7 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
+import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import ir.intime.praytime.model.GeoLocation
@@ -56,31 +57,11 @@ fun WidgetLayoutStandard(
             .padding(12.dp)
     ) {
         Column(modifier = GlanceModifier.fillMaxSize()) {
-            // Compact Hero Header
+            // Compact RTL Hero Header (left: refresh & city, right: next prayer & time)
             Row(
                 modifier = GlanceModifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "$nextShortName  ${nextPrayer.timeFormatted}",
-                    style = TextStyle(
-                        color = ColorProvider(Color(0xFF53DBC9)),
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    modifier = GlanceModifier.defaultWeight()
-                )
-
-                Text(
-                    text = location.cityName,
-                    style = TextStyle(
-                        color = ColorProvider(Color(0xFF899390)),
-                        fontSize = 12.sp
-                    )
-                )
-
-                Spacer(modifier = GlanceModifier.width(8.dp))
-
                 Box(
                     modifier = GlanceModifier
                         .background(ColorProvider(Color(0xFF1A2220)))
@@ -98,6 +79,27 @@ fun WidgetLayoutStandard(
                         )
                     )
                 }
+
+                Spacer(modifier = GlanceModifier.width(8.dp))
+
+                Text(
+                    text = location.cityName,
+                    style = TextStyle(
+                        color = ColorProvider(Color(0xFF899390)),
+                        fontSize = 12.sp
+                    )
+                )
+
+                Text(
+                    text = "${nextPrayer.timeFormatted}  $nextShortName",
+                    style = TextStyle(
+                        color = ColorProvider(Color(0xFF53DBC9)),
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.End
+                    ),
+                    modifier = GlanceModifier.defaultWeight()
+                )
             }
 
             Spacer(modifier = GlanceModifier.height(6.dp))
@@ -117,7 +119,7 @@ fun WidgetLayoutStandard(
                         modifier = GlanceModifier.fillMaxSize(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        rows.forEach { prayer ->
+                        rows.reversed().forEach { prayer ->
                             PrayerTile(
                                 prayer = prayer,
                                 isNext = prayer.key == nextPrayer.key,
@@ -133,7 +135,7 @@ fun WidgetLayoutStandard(
                         modifier = GlanceModifier.fillMaxSize(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        rows.forEach { prayer ->
+                        rows.reversed().forEach { prayer ->
                             PrayerTile(
                                 prayer = prayer,
                                 isNext = prayer.key == nextPrayer.key,
@@ -159,7 +161,10 @@ fun WidgetLayoutStandard(
                                 modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                rowItems.forEach { prayer ->
+                                repeat(cols - rowItems.size) {
+                                    Spacer(modifier = GlanceModifier.defaultWeight())
+                                }
+                                rowItems.reversed().forEach { prayer ->
                                     PrayerTile(
                                         prayer = prayer,
                                         isNext = prayer.key == nextPrayer.key,
@@ -167,9 +172,6 @@ fun WidgetLayoutStandard(
                                         timeSp = timeSp,
                                         modifier = GlanceModifier.defaultWeight()
                                     )
-                                }
-                                repeat(cols - rowItems.size) {
-                                    Spacer(modifier = GlanceModifier.defaultWeight())
                                 }
                             }
                         }
@@ -183,15 +185,15 @@ fun WidgetLayoutStandard(
                                 modifier = GlanceModifier.fillMaxWidth().padding(vertical = 2.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                pair.forEach { prayer ->
+                                if (pair.size == 1) {
+                                    Spacer(modifier = GlanceModifier.defaultWeight())
+                                }
+                                pair.reversed().forEach { prayer ->
                                     CompactInlineItem(
                                         prayer = prayer,
                                         isNext = prayer.key == nextPrayer.key,
                                         modifier = GlanceModifier.defaultWeight().padding(horizontal = 3.dp)
                                     )
-                                }
-                                if (pair.size == 1) {
-                                    Spacer(modifier = GlanceModifier.defaultWeight())
                                 }
                             }
                         }
@@ -289,6 +291,17 @@ private fun CompactInlineItem(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
+                text = prayer.timeFormatted,
+                style = TextStyle(
+                    color = ColorProvider(
+                        if (isActive || isNext) Color(0xFFFFFFFF) else Color(0xFFDEE4E1)
+                    ),
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            )
+            Spacer(modifier = GlanceModifier.width(6.dp))
+            Text(
                 text = WidgetFormatting.shortLabel(prayer.key, prayer.label),
                 style = TextStyle(
                     color = ColorProvider(
@@ -300,19 +313,10 @@ private fun CompactInlineItem(
                         }
                     ),
                     fontSize = 12.sp,
-                    fontWeight = if (isActive || isNext) FontWeight.Bold else FontWeight.Normal
+                    fontWeight = if (isActive || isNext) FontWeight.Bold else FontWeight.Normal,
+                    textAlign = TextAlign.End
                 ),
                 modifier = GlanceModifier.defaultWeight()
-            )
-            Text(
-                text = prayer.timeFormatted,
-                style = TextStyle(
-                    color = ColorProvider(
-                        if (isActive || isNext) Color(0xFFFFFFFF) else Color(0xFFDEE4E1)
-                    ),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold
-                )
             )
         }
     }

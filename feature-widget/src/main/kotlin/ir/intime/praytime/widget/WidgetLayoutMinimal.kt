@@ -20,6 +20,7 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
+import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import ir.intime.praytime.model.GeoLocation
@@ -53,36 +54,6 @@ fun WidgetLayoutMinimal(
             modifier = GlanceModifier.fillMaxSize(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(modifier = GlanceModifier.defaultWeight()) {
-                Text(
-                    text = "$shortName · ${location.cityName}",
-                    style = TextStyle(
-                        color = ColorProvider(Color(0xFF73F8E5)),
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                )
-                Text(
-                    text = "$remaining مانده",
-                    style = TextStyle(
-                        color = ColorProvider(Color(0xFFFFBA38)),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Medium
-                    )
-                )
-            }
-
-            Text(
-                text = nextPrayer.timeFormatted,
-                style = TextStyle(
-                    color = ColorProvider(Color(0xFFFFFFFF)),
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            )
-
-            Spacer(modifier = GlanceModifier.width(10.dp))
-
             Box(
                 modifier = GlanceModifier
                     .background(ColorProvider(Color(0xFF1A2220)))
@@ -97,6 +68,43 @@ fun WidgetLayoutMinimal(
                         color = ColorProvider(Color(0xFF899390)),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold
+                    )
+                )
+            }
+
+            Spacer(modifier = GlanceModifier.width(10.dp))
+
+            Text(
+                text = nextPrayer.timeFormatted,
+                style = TextStyle(
+                    color = ColorProvider(Color(0xFFFFFFFF)),
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            )
+
+            Spacer(modifier = GlanceModifier.width(10.dp))
+
+            Column(
+                modifier = GlanceModifier.defaultWeight(),
+                horizontalAlignment = Alignment.End
+            ) {
+                Text(
+                    text = "$shortName · ${location.cityName}",
+                    style = TextStyle(
+                        color = ColorProvider(Color(0xFF73F8E5)),
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.End
+                    )
+                )
+                Text(
+                    text = "$remaining مانده",
+                    style = TextStyle(
+                        color = ColorProvider(Color(0xFFFFBA38)),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.End
                     )
                 )
             }

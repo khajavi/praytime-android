@@ -24,6 +24,7 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.width
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
+import androidx.glance.text.TextAlign
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import ir.intime.praytime.data.calendar.PersianCalendarHelper
@@ -72,23 +73,11 @@ fun WidgetLayoutFull(
             .padding(14.dp)
     ) {
         Column(modifier = GlanceModifier.fillMaxSize()) {
-            // Single clean header line
+            // Single clean RTL header line (left: refresh, right: date & city)
             Row(
                 modifier = GlanceModifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "$dateHeader · ${location.cityName}",
-                    style = TextStyle(
-                        color = ColorProvider(Color(0xFF53DBC9)),
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    modifier = GlanceModifier.defaultWeight()
-                )
-
-                Spacer(modifier = GlanceModifier.width(8.dp))
-
                 Box(
                     modifier = GlanceModifier
                         .background(ColorProvider(Color(0xFF1A2220)))
@@ -106,6 +95,19 @@ fun WidgetLayoutFull(
                         )
                     )
                 }
+
+                Spacer(modifier = GlanceModifier.width(8.dp))
+
+                Text(
+                    text = "$dateHeader · ${location.cityName}",
+                    style = TextStyle(
+                        color = ColorProvider(Color(0xFF53DBC9)),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.End
+                    ),
+                    modifier = GlanceModifier.defaultWeight()
+                )
             }
 
             Spacer(modifier = GlanceModifier.height(10.dp))
@@ -142,23 +144,6 @@ fun WidgetLayoutFull(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = if (isNext) "$label ●" else label,
-                                    style = TextStyle(
-                                        color = ColorProvider(
-                                            when {
-                                                isActive -> Color(0xFF73F8E5)
-                                                isNext -> Color(0xFFFFBA38)
-                                                row.isPassed -> Color(0xFF66736F)
-                                                else -> Color(0xFFDEE4E1)
-                                            }
-                                        ),
-                                        fontSize = labelSp.sp,
-                                        fontWeight = if (isActive || isNext) FontWeight.Bold else FontWeight.Medium
-                                    ),
-                                    modifier = GlanceModifier.defaultWeight()
-                                )
-
-                                Text(
                                     text = row.timeFormatted,
                                     style = TextStyle(
                                         color = ColorProvider(
@@ -171,6 +156,26 @@ fun WidgetLayoutFull(
                                         fontSize = timeSp.sp,
                                         fontWeight = if (isActive || isNext) FontWeight.Bold else FontWeight.Medium
                                     )
+                                )
+
+                                Spacer(modifier = GlanceModifier.width(10.dp))
+
+                                Text(
+                                    text = if (isNext) "$label ●" else label,
+                                    style = TextStyle(
+                                        color = ColorProvider(
+                                            when {
+                                                isActive -> Color(0xFF73F8E5)
+                                                isNext -> Color(0xFFFFBA38)
+                                                row.isPassed -> Color(0xFF66736F)
+                                                else -> Color(0xFFDEE4E1)
+                                            }
+                                        ),
+                                        fontSize = labelSp.sp,
+                                        fontWeight = if (isActive || isNext) FontWeight.Bold else FontWeight.Medium,
+                                        textAlign = TextAlign.End
+                                    ),
+                                    modifier = GlanceModifier.defaultWeight()
                                 )
                             }
                         }
