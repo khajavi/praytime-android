@@ -12,6 +12,9 @@ build/
 *.ipr
 *.iws
 
+# Local SDK config
+local.properties
+
 # OS
 .DS_Store
 Thumbs.db
