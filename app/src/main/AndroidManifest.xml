@@ -35,7 +35,7 @@
 
         <!-- Glance Home Screen Widget Receiver -->
         <receiver
-            android:name="ir.intime.praytime.widget.PrayTimeWidgetReceiver"
+            android:name="io.github.khajavi.praytime.widget.PrayTimeWidgetReceiver"
             android:exported="true"
             android:label="@string/widget_name">
             <intent-filter>
@@ -51,7 +51,7 @@
             android:name=".background.PrayerBoundaryReceiver"
             android:exported="false">
             <intent-filter>
-                <action android:name="ir.intime.praytime.ACTION_PRAYER_BOUNDARY" />
+                <action android:name="io.github.khajavi.praytime.ACTION_PRAYER_BOUNDARY" />
             </intent-filter>
         </receiver>
 

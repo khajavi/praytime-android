@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="widget_name">اوقات شرعی این‌تایم</string>
+    <string name="widget_name">اوقات شرعی</string>
     <string name="widget_description">نمایش اوقات شرعی دقیق ۱۸گانه، شمارش معکوس و اذان</string>
     <string name="widget_refresh">به‌روزرسانی</string>
     <string name="widget_remaining">مانده:</string>

@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "ir.intime.praytime.widget"
+    namespace = "io.github.khajavi.praytime.widget"
     compileSdk = 35
 
     defaultConfig {

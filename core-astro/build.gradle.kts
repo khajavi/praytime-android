@@ -2,7 +2,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
 }
 
-group = "ir.intime.praytime"
+group = "io.github.khajavi.praytime"
 version = "1.0.0"
 
 dependencies {

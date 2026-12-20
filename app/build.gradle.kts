@@ -5,11 +5,11 @@ plugins {
 }
 
 android {
-    namespace = "ir.intime.praytime"
+    namespace = "io.github.khajavi.praytime"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "ir.intime.praytime"
+        applicationId = "io.github.khajavi.praytime"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
