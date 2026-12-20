@@ -42,6 +42,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,6 +70,7 @@ import java.util.Locale
 fun SettingsScreen(
     viewModel: SettingsViewModel,
     onNavigateBack: () -> Unit,
+    onOpenMapPicker: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -168,6 +170,7 @@ fun SettingsScreen(
                             )
                         }
                     },
+                    onOpenMapPicker = onOpenMapPicker,
                     onSaveManual = { name, lat, lon, timeZoneId ->
                         viewModel.setManualCoordinates(name, lat, lon, timeZoneId)
                     }
@@ -271,6 +274,7 @@ private fun LocationSection(
     uiState: SettingsUiState,
     onSelectCity: (IranianCity) -> Unit,
     onGpsClick: () -> Unit,
+    onOpenMapPicker: () -> Unit,
     onSaveManual: (String, String, String, String) -> Unit
 ) {
     var cityExpanded by remember { mutableStateOf(false) }
@@ -278,6 +282,13 @@ private fun LocationSection(
     var manualLat by remember { mutableStateOf(uiState.location.latitude.toString()) }
     var manualLon by remember { mutableStateOf(uiState.location.longitude.toString()) }
     var manualTimeZone by remember { mutableStateOf(uiState.location.timeZoneId) }
+
+    LaunchedEffect(uiState.location) {
+        manualCityName = uiState.location.cityName
+        manualLat = String.format(Locale.US, "%.6f", uiState.location.latitude)
+        manualLon = String.format(Locale.US, "%.6f", uiState.location.longitude)
+        manualTimeZone = uiState.location.timeZoneId
+    }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
@@ -296,6 +307,18 @@ private fun LocationSection(
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary
             )
+
+            // Interactive Map Picker Button (Kahoo Leaflet Map)
+            Button(
+                onClick = onOpenMapPicker,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(12.dp)
+            ) {
+                Text(
+                    text = "🗺 انتخاب مکان روی نقشه (OSM)",
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
 
             // GPS Auto-detect Button
             FilledTonalButton(

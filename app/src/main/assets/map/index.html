@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>انتخاب مکان</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #161d1b;
+      --hint: #5d6a66;
+      --button: #006a60;
+      --button-text: #ffffff;
+      --card: #f2f7f5;
+      --border: rgba(0, 0, 0, 0.12);
+      --warn-bg: #fff4d6;
+      --warn-text: #6b4e00;
+    }
+    body.dark {
+      --bg: #0e1513;
+      --text: #dee4e1;
+      --hint: #899390;
+      --button: #53dbc9;
+      --button-text: #003731;
+      --card: #1a2220;
+      --border: rgba(255, 255, 255, 0.12);
+      --warn-bg: #3b2d00;
+      --warn-text: #ffdf8c;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    body {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Roboto, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+    .hint-bar {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--hint);
+      line-height: 1.5;
+    }
+    .warn-bar {
+      display: none;
+      flex: 0 0 auto;
+      padding: 6px 14px;
+      background: var(--warn-bg);
+      color: var(--warn-text);
+      font-size: 12px;
+      text-align: center;
+    }
+    .warn-bar.visible { display: block; }
+    #map {
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 240px;
+      background: #dfe6ea;
+    }
+    body.dark #map { background: #1a2220; }
+    footer {
+      flex: 0 0 auto;
+      padding: 10px 14px 12px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+    }
+    .coords {
+      direction: ltr;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      margin-bottom: 10px;
+      letter-spacing: 0.2px;
+    }
+    .coords b { font-weight: 600; }
+    .coords span { color: var(--hint); font-size: 12px; }
+    .row { display: flex; gap: 8px; }
+    button {
+      flex: 1 1 auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 600;
+    }
+    button.primary {
+      background: var(--button);
+      color: var(--button-text);
+      border-color: transparent;
+    }
+    button:disabled { opacity: 0.6; }
+    button:active { opacity: 0.85; }
+    .leaflet-container { font-family: inherit; }
+  </style>
+</head>
+<body>
+  <div class="hint-bar">نشانگر را بکشید یا روی نقشه بزنید تا مکان مورد نظر انتخاب شود.</div>
+  <div id="warn" class="warn-bar">بارگذاری کاشی‌های نقشه ناموفق بود — اتصال اینترنت را بررسی کنید.</div>
+
+  <div id="map"></div>
+
+  <footer>
+    <div class="coords">
+      <span>عرض:</span> <b id="lat">—</b>
+      &nbsp;&nbsp; <span>طول:</span> <b id="lon">—</b>
+    </div>
+    <div class="row">
+      <button id="geo" type="button">موقعیت من</button>
+      <button id="ok" class="primary" type="button">ثبت این مکان</button>
+    </div>
+  </footer>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script>
+    (function () {
+      function param(name, fallback) {
+        var m = new RegExp("[?&]" + name + "=([^&#]*)").exec(location.search);
+        if (!m) return fallback;
+        var v = parseFloat(decodeURIComponent(m[1]));
+        return isNaN(v) ? fallback : v;
+      }
+
+      if (param("dark", 0) === 1) {
+        document.body.classList.add("dark");
+      }
+
+      var DEFAULT_LAT = 35.7021, DEFAULT_LON = 51.3957;
+      var lat = param("lat", DEFAULT_LAT);
+      var lon = param("lon", DEFAULT_LON);
+      var zoom = param("z", 13);
+
+      var warnEl = document.getElementById("warn");
+      var tileErrors = 0;
+      var tileLoads = 0;
+      function onTileError() {
+        tileErrors++;
+        if (tileErrors >= 3 && tileLoads === 0) {
+          warnEl.classList.add("visible");
+        }
+      }
+      function onTileLoad() {
+        tileLoads++;
+        warnEl.classList.remove("visible");
+      }
+
+      var map = L.map("map", {
+        zoomControl: true,
+        attributionControl: true,
+        scrollWheelZoom: "center"
+      }).setView([lat, lon], zoom);
+
+      var streets = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+      });
+      streets.on("tileerror", onTileError);
+      streets.on("tileload", onTileLoad);
+      streets.addTo(map);
+
+      var satellite = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        { maxZoom: 19, attribution: "Tiles &copy; Esri" }
+      );
+      satellite.on("tileerror", onTileError);
+      satellite.on("tileload", onTileLoad);
+
+      L.control.layers({ "نقشه": streets, "ماهواره": satellite }, null, { position: "topright" }).addTo(map);
+      L.control.scale({ imperial: false }).addTo(map);
+
+      L.Icon.Default.imagePath = "vendor/leaflet/images/";
+
+      var marker = L.marker([lat, lon], { draggable: true }).addTo(map);
+
+      var latEl = document.getElementById("lat");
+      var lonEl = document.getElementById("lon");
+      var geoBtn = document.getElementById("geo");
+      var okBtn = document.getElementById("ok");
+
+      function fmt(n) { return n.toFixed(6); }
+      function render() {
+        latEl.textContent = fmt(lat);
+        lonEl.textContent = fmt(lon);
+      }
+      function setPoint(a, b) {
+        lat = a;
+        lon = b;
+        marker.setLatLng([lat, lon]);
+        render();
+      }
+
+      marker.on("dragend", function () {
+        var p = marker.getLatLng();
+        setPoint(p.lat, p.lng);
+      });
+      map.on("click", function (e) { setPoint(e.latlng.lat, e.latlng.lng); });
+      render();
+
+      function refreshSize() {
+        try { map.invalidateSize(true); } catch (e) {}
+      }
+      window.addEventListener("resize", refreshSize);
+      setTimeout(refreshSize, 100);
+      setTimeout(refreshSize, 400);
+
+      window.setPickedLocation = function (a, b, z) {
+        setPoint(Number(a), Number(b));
+        map.setView([lat, lon], z || 16);
+        geoBtn.disabled = false;
+        geoBtn.textContent = "موقعیت من";
+      };
+
+      window.onGeoLookupFinished = function () {
+        geoBtn.disabled = false;
+        geoBtn.textContent = "موقعیت من";
+      };
+
+      geoBtn.addEventListener("click", function () {
+        geoBtn.disabled = true;
+        geoBtn.textContent = "در حال یافتن...";
+        if (window.AndroidBridge && window.AndroidBridge.onRequestMyLocation) {
+          window.AndroidBridge.onRequestMyLocation();
+        } else {
+          window.onGeoLookupFinished();
+        }
+      });
+
+      okBtn.addEventListener("click", function () {
+        okBtn.disabled = true;
+        okBtn.textContent = "در حال ثبت...";
+        var latNum = Number(lat.toFixed(6));
+        var lonNum = Number(lon.toFixed(6));
+        if (window.AndroidBridge && window.AndroidBridge.onLocationPicked) {
+          window.AndroidBridge.onLocationPicked(latNum, lonNum);
+        } else {
+          okBtn.disabled = false;
+          okBtn.textContent = "ثبت این مکان";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

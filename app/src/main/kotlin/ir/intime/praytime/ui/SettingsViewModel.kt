@@ -11,6 +11,7 @@ import ir.intime.praytime.background.DailyMidnightWorker
 import ir.intime.praytime.background.ExactAlarmScheduler
 import ir.intime.praytime.data.DataStoreSettingsRepository
 import ir.intime.praytime.data.calendar.PersianDigits
+import ir.intime.praytime.data.location.OnlineTimeZoneLookup
 import ir.intime.praytime.data.repository.PrayerTimesRepositoryImpl
 import ir.intime.praytime.model.CalculationSettings
 import ir.intime.praytime.model.GeoLocation
@@ -117,6 +118,45 @@ class SettingsViewModel(
         }
     }
 
+    fun setLocationFromMap(latitude: Double, longitude: Double) {
+        viewModelScope.launch {
+            _statusMessage.value = "در حال تشخیص منطقه زمانی..."
+            val resolvedZoneId = OnlineTimeZoneLookup.resolve(latitude, longitude)
+            val newLocation = GeoLocation(
+                latitude = latitude,
+                longitude = longitude,
+                cityName = "موقعیت روی نقشه",
+                timeZoneId = resolvedZoneId
+            )
+            settingsRepository.updateLocation(newLocation)
+            settingsRepository.setAutoLocation(false)
+            notifyWidgetAndScheduler(rescheduleMidnight = true)
+            _statusMessage.value = "موقعیت از نقشه ثبت شد ($resolvedZoneId)."
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    fun fetchCurrentGpsCoordinates(
+        onSuccess: (Double, Double) -> Unit,
+        onFailure: (String) -> Unit
+    ) {
+        try {
+            fusedLocationClient.getCurrentLocation(Priority.PRIORITY_HIGH_ACCURACY, null)
+                .addOnSuccessListener { loc ->
+                    if (loc != null) {
+                        onSuccess(loc.latitude, loc.longitude)
+                    } else {
+                        onFailure("موقعیتی از GPS دریافت نشد.")
+                    }
+                }
+                .addOnFailureListener {
+                    onFailure("خطا در دریافت موقعیت: ${it.localizedMessage ?: "نامشخص"}")
+                }
+        } catch (e: Exception) {
+            onFailure("خطا در دریافت GPS: ${e.localizedMessage ?: "نامشخص"}")
+        }
+    }
+
     @SuppressLint("MissingPermission")
     fun requestGpsLocation() {
         viewModelScope.launch {
@@ -128,18 +168,18 @@ class SettingsViewModel(
                         _isLocating.value = false
                         if (loc != null) {
                             viewModelScope.launch {
-                                val deviceZoneId = ZoneId.systemDefault().id
+                                val resolvedZoneId = OnlineTimeZoneLookup.resolve(loc.latitude, loc.longitude)
                                 val newLocation = GeoLocation(
                                     latitude = loc.latitude,
                                     longitude = loc.longitude,
                                     altitude = loc.altitude,
                                     cityName = "موقعیت فعلی (GPS)",
-                                    timeZoneId = deviceZoneId
+                                    timeZoneId = resolvedZoneId
                                 )
                                 settingsRepository.updateLocation(newLocation)
                                 settingsRepository.setAutoLocation(true)
                                 notifyWidgetAndScheduler(rescheduleMidnight = true)
-                                _statusMessage.value = "موقعیت مکانی از GPS به‌روزرسانی شد."
+                                _statusMessage.value = "موقعیت مکانی از GPS به‌روزرسانی شد ($resolvedZoneId)."
                             }
                         } else {
                             _statusMessage.value = "موقعیتی از GPS دریافت نشد."

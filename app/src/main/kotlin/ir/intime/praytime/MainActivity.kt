@@ -14,6 +14,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import ir.intime.praytime.ui.MainScreen
 import ir.intime.praytime.ui.MainViewModel
+import ir.intime.praytime.ui.MapPickerScreen
 import ir.intime.praytime.ui.SettingsScreen
 import ir.intime.praytime.ui.SettingsViewModel
 import ir.intime.praytime.ui.theme.PrayTimeTheme
@@ -65,6 +66,14 @@ fun PrayTimeNavGraph(
 
         composable("settings") {
             SettingsScreen(
+                viewModel = settingsViewModel,
+                onNavigateBack = { navController.popBackStack() },
+                onOpenMapPicker = { navController.navigate("map_picker") }
+            )
+        }
+
+        composable("map_picker") {
+            MapPickerScreen(
                 viewModel = settingsViewModel,
                 onNavigateBack = { navController.popBackStack() }
             )
