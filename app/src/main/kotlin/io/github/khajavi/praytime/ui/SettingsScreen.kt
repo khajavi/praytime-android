@@ -282,6 +282,37 @@ fun SettingsScreen(
                     )
                 }
             }
+
+            // Disclaimer Card
+            item {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+                    )
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "بیانیه رفع مسئولیت",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            text = "اوقات شرعی نمایش‌داده‌شده در این برنامه و ویجت صرفاً بر اساس محاسبات نجومی تقریبی (کتابخانه praytime-kt) و برای اطلاع‌رسانی عمومی ارائه می‌شوند و ممکن است با اوقات رسمی یا نظر مرجع تقلید شما اندکی تفاوت داشته باشند. توسعه‌دهنده هیچ‌گونه مسئولیتی در قبال خطا، تأخیر یا هرگونه پیامد ناشی از استناد به این زمان‌ها بر عهده ندارد؛ لطفاً برای اعمال حساس مانند آغاز و پایان روزه و نماز، جانب احتیاط را رعایت فرمایید.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            lineHeight = 20.sp
+                        )
+                    }
+                }
+            }
         }
     }
 }
