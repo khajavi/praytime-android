@@ -40,6 +40,7 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
         val ASR_SHADOW_RATIO = doublePreferencesKey("asr_shadow_ratio")
         val INCLUDE_SECONDS = booleanPreferencesKey("include_seconds")
         val VISIBLE_KEYS = stringSetPreferencesKey("visible_keys")
+        val WIDGET_VISIBLE_KEYS = stringSetPreferencesKey("widget_visible_keys")
     }
 
     override val settingsFlow: Flow<CalculationSettings> = context.dataStore.data.map { prefs ->
@@ -52,7 +53,8 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
             eshaAngle = prefs[Keys.ESHA_ANGLE] ?: 13.0,
             asrShadowRatio = prefs[Keys.ASR_SHADOW_RATIO] ?: (2.0 / 7.0),
             includeSeconds = prefs[Keys.INCLUDE_SECONDS] ?: false,
-            visibleKeys = prefs[Keys.VISIBLE_KEYS] ?: CalculationSettings.ALL_KEYS
+            visibleKeys = prefs[Keys.VISIBLE_KEYS] ?: CalculationSettings.ALL_KEYS,
+            widgetVisibleKeys = prefs[Keys.WIDGET_VISIBLE_KEYS] ?: CalculationSettings.DEFAULT_WIDGET_KEYS
         )
     }
 
@@ -83,6 +85,7 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
             prefs[Keys.ASR_SHADOW_RATIO] = settings.asrShadowRatio
             prefs[Keys.INCLUDE_SECONDS] = settings.includeSeconds
             prefs[Keys.VISIBLE_KEYS] = settings.visibleKeys
+            prefs[Keys.WIDGET_VISIBLE_KEYS] = settings.widgetVisibleKeys
         }
     }
 

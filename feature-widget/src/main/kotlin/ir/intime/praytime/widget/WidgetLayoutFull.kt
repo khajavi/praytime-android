@@ -33,9 +33,9 @@ import ir.intime.praytime.model.PrayerRow
 import java.time.LocalDate
 
 /**
- * 4x4 Comprehensive Table Glance Layout:
- * Full-size widget displaying Persian date header, city name, countdown banner,
- * and complete 18-row categorized table with active row highlighting.
+ * 4x4 Full Glance Layout:
+ * Displays a single clean header and the user's selected widget rows, scaling label
+ * and time typography dynamically up to 16sp/18sp when fewer rows are selected.
  */
 @Composable
 fun WidgetLayoutFull(
@@ -43,10 +43,25 @@ fun WidgetLayoutFull(
     date: LocalDate,
     location: GeoLocation,
     nextInfo: NextPrayerInfo,
-    allRows: List<PrayerRow>,
+    rows: List<PrayerRow>,
     modifier: GlanceModifier = GlanceModifier
 ) {
     val dateHeader = PersianCalendarHelper.formatFullDate(date)
+    val labelSp = when {
+        rows.size <= 6 -> 16
+        rows.size <= 10 -> 14
+        else -> 13
+    }
+    val timeSp = when {
+        rows.size <= 6 -> 18
+        rows.size <= 10 -> 16
+        else -> 14
+    }
+    val rowVerticalPadding = when {
+        rows.size <= 6 -> 9.dp
+        rows.size <= 10 -> 6.dp
+        else -> 4.dp
+    }
 
     Box(
         modifier = modifier
@@ -57,161 +72,126 @@ fun WidgetLayoutFull(
             .padding(14.dp)
     ) {
         Column(modifier = GlanceModifier.fillMaxSize()) {
-            // Header: Date, Location, and Refresh
+            // Single clean header line
             Row(
                 modifier = GlanceModifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = GlanceModifier.defaultWeight()) {
-                    Text(
-                        text = "🗓 $dateHeader",
-                        style = TextStyle(
-                            color = ColorProvider(Color(0xFF53DBC9)),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    )
-                    Spacer(modifier = GlanceModifier.height(2.dp))
-                    Text(
-                        text = "📍 ${location.cityName}",
-                        style = TextStyle(
-                            color = ColorProvider(Color(0xFF899390)),
-                            fontSize = 11.sp
-                        )
-                    )
-                }
+                Text(
+                    text = "$dateHeader · ${location.cityName}",
+                    style = TextStyle(
+                        color = ColorProvider(Color(0xFF53DBC9)),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold
+                    ),
+                    modifier = GlanceModifier.defaultWeight()
+                )
+
+                Spacer(modifier = GlanceModifier.width(8.dp))
 
                 Box(
                     modifier = GlanceModifier
                         .background(ColorProvider(Color(0xFF1A2220)))
                         .cornerRadius(8.dp)
                         .clickable(actionRunCallback<WidgetUpdateAction>())
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "🔄",
-                        style = TextStyle(fontSize = 13.sp)
-                    )
-                }
-            }
-
-            Spacer(modifier = GlanceModifier.height(8.dp))
-
-            // Sub-banner: Next Prayer & Countdown
-            Box(
-                modifier = GlanceModifier
-                    .fillMaxWidth()
-                    .background(ColorProvider(Color(0xFF005048)))
-                    .cornerRadius(10.dp)
-                    .padding(horizontal = 10.dp, vertical = 6.dp)
-            ) {
-                Row(
-                    modifier = GlanceModifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "🕌 بعدی: ${nextInfo.nextPrayer.label} (${nextInfo.nextPrayer.timeFormatted})",
+                        text = "↻",
                         style = TextStyle(
-                            color = ColorProvider(Color(0xFF73F8E5)),
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        modifier = GlanceModifier.defaultWeight()
-                    )
-
-                    Text(
-                        text = nextInfo.formattedCountdown,
-                        style = TextStyle(
-                            color = ColorProvider(Color(0xFFFFBA38)),
-                            fontSize = 12.sp,
+                            color = ColorProvider(Color(0xFF899390)),
+                            fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )
                     )
                 }
             }
 
-            Spacer(modifier = GlanceModifier.height(8.dp))
+            Spacer(modifier = GlanceModifier.height(10.dp))
 
-            // Scrollable List of Prayer Rows
-            LazyColumn(
-                modifier = GlanceModifier.fillMaxSize()
-            ) {
-                items(allRows) { row ->
+            // Dynamic row list (no scrolling needed for typical 4-8 row selections)
+            LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
+                items(rows) { row ->
                     val isActive = row.isActive
                     val isNext = row.key == nextInfo.nextPrayer.key
+                    val label = WidgetFormatting.fullWidgetLabel(row)
 
                     Box(
                         modifier = GlanceModifier
                             .fillMaxWidth()
-                            .cornerRadius(8.dp)
-                            .background(
-                                ColorProvider(
-                                    when {
-                                        isActive -> Color(0xFF005048)
-                                        isNext -> Color(0xFF162421)
-                                        else -> Color(0x00000000)
-                                    }
-                                )
-                            )
-                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                            .padding(vertical = 2.dp)
                     ) {
-                        Row(
-                            modifier = GlanceModifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
+                        Box(
+                            modifier = GlanceModifier
+                                .fillMaxWidth()
+                                .cornerRadius(10.dp)
+                                .background(
+                                    ColorProvider(
+                                        when {
+                                            isActive -> Color(0xFF005048)
+                                            isNext -> Color(0xFF1D2A27)
+                                            else -> Color(0x00000000)
+                                        }
+                                    )
+                                )
+                                .padding(horizontal = 10.dp, vertical = rowVerticalPadding)
                         ) {
-                            // Row Title + Parameter
                             Row(
-                                modifier = GlanceModifier.defaultWeight(),
+                                modifier = GlanceModifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    text = if (isActive) "▶ " + row.label else row.label,
+                                    text = if (isNext) "$label ●" else label,
                                     style = TextStyle(
                                         color = ColorProvider(
                                             when {
                                                 isActive -> Color(0xFF73F8E5)
                                                 isNext -> Color(0xFFFFBA38)
-                                                row.isPassed -> Color(0xFF5A6663)
+                                                row.isPassed -> Color(0xFF66736F)
                                                 else -> Color(0xFFDEE4E1)
                                             }
                                         ),
-                                        fontSize = 12.sp,
-                                        fontWeight = if (isActive || row.isPrimary) FontWeight.Bold else FontWeight.Normal
-                                    )
-                                )
-
-                                row.paramDisplay?.let { param ->
-                                    Spacer(modifier = GlanceModifier.width(6.dp))
-                                    Text(
-                                        text = param,
-                                        style = TextStyle(
-                                            color = ColorProvider(Color(0xFFFFBA38).copy(alpha = 0.7f)),
-                                            fontSize = 10.sp
-                                        )
-                                    )
-                                }
-                            }
-
-                            // Formatted Time
-                            Text(
-                                text = row.timeFormatted,
-                                style = TextStyle(
-                                    color = ColorProvider(
-                                        when {
-                                            isActive -> Color(0xFFFFFFFF)
-                                            isNext -> Color(0xFFFFFFFF)
-                                            row.isPassed -> Color(0xFF5A6663)
-                                            else -> Color(0xFFDEE4E1)
-                                        }
+                                        fontSize = labelSp.sp,
+                                        fontWeight = if (isActive || isNext) FontWeight.Bold else FontWeight.Medium
                                     ),
-                                    fontSize = 12.sp,
-                                    fontWeight = if (isActive || row.isPrimary) FontWeight.Bold else FontWeight.Medium
+                                    modifier = GlanceModifier.defaultWeight()
                                 )
-                            )
+
+                                Text(
+                                    text = row.timeFormatted,
+                                    style = TextStyle(
+                                        color = ColorProvider(
+                                            when {
+                                                isActive || isNext -> Color(0xFFFFFFFF)
+                                                row.isPassed -> Color(0xFF66736F)
+                                                else -> Color(0xFFDEE4E1)
+                                            }
+                                        ),
+                                        fontSize = timeSp.sp,
+                                        fontWeight = if (isActive || isNext) FontWeight.Bold else FontWeight.Medium
+                                    )
+                                )
+                            }
                         }
                     }
                 }
+            }
+
+            Spacer(modifier = GlanceModifier.height(6.dp))
+
+            // Footer hint pointing to full 18-row view in app
+            Box(
+                modifier = GlanceModifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = "مشاهده همه اوقات در برنامه ←",
+                    style = TextStyle(
+                        color = ColorProvider(Color(0xFF899390)),
+                        fontSize = 11.sp
+                    )
+                )
             }
         }
     }

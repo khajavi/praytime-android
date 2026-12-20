@@ -15,7 +15,8 @@ data class CalculationSettings(
     val eshaAngle: Double = 13.0,
     val asrShadowRatio: Double = 2.0 / 7.0,
     val includeSeconds: Boolean = false,
-    val visibleKeys: Set<String> = ALL_KEYS
+    val visibleKeys: Set<String> = ALL_KEYS,
+    val widgetVisibleKeys: Set<String> = DEFAULT_WIDGET_KEYS
 ) {
     companion object {
         val ALL_KEYS: Set<String> = setOf(
@@ -23,6 +24,10 @@ data class CalculationSettings(
             "zohr", "asr27", "asr47", "asr67", "asr1", "asr2",
             "sunset", "maghreb", "esha",
             "pmghrb", "pfesha", "nimshab", "doa"
+        )
+
+        val DEFAULT_WIDGET_KEYS: Set<String> = setOf(
+            "fajr", "sunrise", "zohr", "sunset", "maghreb", "nimshab"
         )
     }
 

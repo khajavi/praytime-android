@@ -208,6 +208,32 @@ class SettingsViewModel(
         }
     }
 
+    fun toggleWidgetRowVisibility(key: String) {
+        viewModelScope.launch {
+            val current = settingsRepository.getSettings()
+            val updatedKeys = if (key in current.widgetVisibleKeys) {
+                if (current.widgetVisibleKeys.size <= 1) {
+                    _statusMessage.value = "حداقل یک وقت شرعی باید برای نمایش در ویجت انتخاب باشد."
+                    return@launch
+                }
+                current.widgetVisibleKeys - key
+            } else {
+                current.widgetVisibleKeys + key
+            }
+            settingsRepository.updateSettings(current.copy(widgetVisibleKeys = updatedKeys))
+            notifyWidgetAndScheduler(rescheduleMidnight = false)
+        }
+    }
+
+    fun setWidgetVisibleRows(keys: Set<String>) {
+        if (keys.isEmpty()) return
+        viewModelScope.launch {
+            val current = settingsRepository.getSettings()
+            settingsRepository.updateSettings(current.copy(widgetVisibleKeys = keys))
+            notifyWidgetAndScheduler(rescheduleMidnight = false)
+        }
+    }
+
     fun resetToDefaults() {
         viewModelScope.launch {
             settingsRepository.resetToDefaults()

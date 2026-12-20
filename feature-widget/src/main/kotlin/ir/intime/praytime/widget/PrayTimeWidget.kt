@@ -19,10 +19,8 @@ import java.time.ZoneId
 
 /**
  * Main Jetpack Glance App Widget for PrayTime.
- * Adapts reactively across 3 size classes:
- * 1. Minimal 4x1 Banner
- * 2. Standard 4x2 Card
- * 3. Full 4x4 Comprehensive Table
+ * Displays the user-selected [CalculationSettings.widgetVisibleKeys] with adaptive
+ * typography that scales larger when fewer rows are chosen.
  */
 class PrayTimeWidget : GlanceAppWidget() {
 
@@ -40,23 +38,30 @@ class PrayTimeWidget : GlanceAppWidget() {
         val repository = PrayerTimesRepositoryImpl()
         val dataProvider = context.applicationContext as? WidgetDataProvider
         val location = dataProvider?.getLocation() ?: GeoLocation.TEHRAN
-        val settings = dataProvider?.getSettings() ?: CalculationSettings()
+        val savedSettings = dataProvider?.getSettings() ?: CalculationSettings()
+        val widgetKeys = savedSettings.widgetVisibleKeys.ifEmpty { CalculationSettings.DEFAULT_WIDGET_KEYS }
+
+        // Always render HH:mm on widgets to keep typography clean and prevent wrapping.
+        val widgetSettings = savedSettings.copy(
+            visibleKeys = widgetKeys,
+            includeSeconds = false
+        )
+
         val zoneId = runCatching { ZoneId.of(location.timeZoneId) }.getOrDefault(ZoneId.systemDefault())
         val today = LocalDate.now(zoneId)
         val nowMillis = System.currentTimeMillis()
 
-        val allRows = repository.getPrayerTimesForDate(
+        val widgetRows = repository.getPrayerTimesForDate(
             date = today,
             location = location,
-            settings = settings,
+            settings = widgetSettings,
             nowMillis = nowMillis
         )
         val nextInfo = repository.getNextPrayerInfo(
             location = location,
-            settings = settings,
+            settings = widgetSettings,
             nowMillis = nowMillis
         )
-        val primaryPrayers = allRows.filter { it.isPrimary }
 
         provideContent {
             val currentContext = LocalContext.current
@@ -66,6 +71,7 @@ class PrayTimeWidget : GlanceAppWidget() {
                 size.height < 85.dp -> {
                     WidgetLayoutMinimal(
                         context = currentContext,
+                        location = location,
                         nextInfo = nextInfo,
                         modifier = GlanceModifier.fillMaxSize()
                     )
@@ -73,8 +79,9 @@ class PrayTimeWidget : GlanceAppWidget() {
                 size.height < 170.dp -> {
                     WidgetLayoutStandard(
                         context = currentContext,
+                        location = location,
                         nextInfo = nextInfo,
-                        primaryPrayers = primaryPrayers,
+                        rows = widgetRows,
                         modifier = GlanceModifier.fillMaxSize()
                     )
                 }
@@ -84,7 +91,7 @@ class PrayTimeWidget : GlanceAppWidget() {
                         date = today,
                         location = location,
                         nextInfo = nextInfo,
-                        allRows = allRows,
+                        rows = widgetRows,
                         modifier = GlanceModifier.fillMaxSize()
                     )
                 }

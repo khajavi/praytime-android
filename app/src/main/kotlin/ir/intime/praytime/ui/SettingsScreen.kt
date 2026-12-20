@@ -193,9 +193,51 @@ fun SettingsScreen(
                 )
             }
 
-            // SECTION 4: Row Visibility Checklist
+            // SECTION 4: Widget Row Visibility Checklist
             item {
                 RowVisibilitySection(
+                    title = "🧩 ردیف‌های نمایشی در ویجت",
+                    subtitle = "انتخاب کنید کدام اوقات در ویجت صفحه اصلی نمایش داده شوند (موارد کمتر = فونت بزرگ‌تر).",
+                    visibleKeys = uiState.settings.widgetVisibleKeys,
+                    onToggleRow = { viewModel.toggleWidgetRowVisibility(it) },
+                    presetActions = {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            OutlinedButton(
+                                onClick = { viewModel.setWidgetVisibleRows(CalculationSettings.DEFAULT_WIDGET_KEYS) },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text("اصلی (۶ مورد)", style = MaterialTheme.typography.labelMedium)
+                            }
+                            OutlinedButton(
+                                onClick = {
+                                    viewModel.setWidgetVisibleRows(setOf("fajr", "sunrise", "zohr", "maghreb"))
+                                },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text("خلاصه (۴ مورد)", style = MaterialTheme.typography.labelMedium)
+                            }
+                            OutlinedButton(
+                                onClick = { viewModel.setWidgetVisibleRows(CalculationSettings.ALL_KEYS) },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text("همه (۱۸)", style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
+                    }
+                )
+            }
+
+            // SECTION 5: App Row Visibility Checklist
+            item {
+                RowVisibilitySection(
+                    title = "📋 مدیریت نمایش ردیف‌ها در برنامه (۱۸ ردیف)",
+                    subtitle = null,
                     visibleKeys = uiState.settings.visibleKeys,
                     onToggleRow = { viewModel.toggleRowVisibility(it) }
                 )
@@ -593,8 +635,11 @@ private fun DisplaySection(
 
 @Composable
 private fun RowVisibilitySection(
+    title: String,
+    subtitle: String?,
     visibleKeys: Set<String>,
-    onToggleRow: (String) -> Unit
+    onToggleRow: (String) -> Unit,
+    presetActions: (@Composable () -> Unit)? = null
 ) {
     val allRowLabels = listOf(
         "imsak" to "امساک سحر",
@@ -628,23 +673,49 @@ private fun RowVisibilitySection(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Text(
-                text = "📋 مدیریت نمایش ردیف‌ها (۱۸ ردیف)",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f)
+                )
+                Text(
+                    text = "${PersianDigits.toPersian(visibleKeys.size.toString())} از ۱۸",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            if (subtitle != null) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            presetActions?.invoke()
 
             allRowLabels.forEach { (key, label) ->
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onToggleRow(key) }
-                        .padding(vertical = 4.dp),
+                        .padding(vertical = 2.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(text = label, style = MaterialTheme.typography.bodyMedium)
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f)
+                    )
                     Checkbox(
                         checked = key in visibleKeys,
                         onCheckedChange = { onToggleRow(key) }
