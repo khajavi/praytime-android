@@ -12,8 +12,11 @@ build/
 *.ipr
 *.iws
 
-# Local SDK config
+# Local SDK & release signing config
 local.properties
+keystore.properties
+*.jks
+*.keystore
 
 # OS
 .DS_Store

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="سیاست حفظ حریم خصوصی اپلیکیشن اوقات شرعی (PrayTime Android) | Privacy Policy for PrayTime Android" />
+  <meta name="theme-color" content="#0e1513" />
+  <title>حریم خصوصی | Privacy Policy — PrayTime Android</title>
+  <style>
+    :root {
+      --bg: #0e1513;
+      --surface: #141d1a;
+      --border: rgba(115, 248, 229, 0.14);
+      --text: #e3e9e6;
+      --muted: #93a09c;
+      --primary: #53dbc9;
+      --radius: 18px;
+      --max: 860px;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f8f6;
+        --surface: #ffffff;
+        --border: rgba(0, 106, 96, 0.14);
+        --text: #151e1c;
+        --muted: #52615c;
+        --primary: #006a60;
+      }
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(800px 420px at 85% -10%, rgba(83, 219, 201, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: Vazirmatn, "Noto Sans Arabic", "Segoe UI", Tahoma, Roboto, system-ui, -apple-system, sans-serif;
+      line-height: 1.75;
+    }
+
+    html[lang="fa"] [data-lang="en"] { display: none !important; }
+    html[lang="en"] [data-lang="fa"] { display: none !important; }
+
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    header.nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 64px;
+    }
+    .brand {
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--text);
+    }
+    .lang-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .lang-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    main { padding: 40px 0 64px; }
+    h1 { font-size: clamp(26px, 4vw, 36px); margin: 0 0 8px; line-height: 1.3; }
+    .meta { color: var(--muted); font-size: 14px; margin: 0 0 28px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      margin-bottom: 18px;
+    }
+    h2 { font-size: 19px; margin: 0 0 10px; color: var(--primary); }
+    p, li { color: var(--text); font-size: 15px; margin: 0 0 10px; }
+    ul { padding-inline-start: 22px; margin: 0; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px;
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+      padding: 2px 6px;
+      border-radius: 6px;
+      direction: ltr;
+      display: inline-block;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 22px 0 36px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html">
+        <span data-lang="fa">اوقات شرعی</span>
+        <span data-lang="en">PrayTime Android</span>
+      </a>
+      <button type="button" class="lang-btn" id="langToggle">English</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1>
+      <span data-lang="fa">سیاست حفظ حریم خصوصی</span>
+      <span data-lang="en">Privacy Policy</span>
+    </h1>
+    <p class="meta">
+      <span data-lang="fa">اپلیکیشن: <code>io.github.khajavi.praytime</code> · آخرین به‌روزرسانی: ۲۱ دسامبر ۲۰۲۶</span>
+      <span data-lang="en">App: <code>io.github.khajavi.praytime</code> · Last updated: December 21, 2026</span>
+    </p>
+
+    <section class="card">
+      <h2>
+        <span data-lang="fa">۱. خلاصه</span>
+        <span data-lang="en">1. Summary</span>
+      </h2>
+      <p data-lang="fa">
+        اپلیکیشن «اوقات شرعی» بدون نیاز به حساب کاربری کار می‌کند و هیچ سرور توسعه‌دهنده‌ای ندارد. ما هیچ داده شخصی را جمع‌آوری، ذخیره روی سرور، یا با تبلیغ‌دهندگان و کارگزاران داده به اشتراک نمی‌گذاریم. تمام محاسبات اوقات شرعی به صورت کاملاً آفلاین روی دستگاه انجام می‌شود.
+      </p>
+      <p data-lang="en">
+        PrayTime Android works without an account and has no developer-operated backend servers. We do not collect, store remotely, sell, or share personal data with advertisers or data brokers. All prayer time calculations run completely offline on your device.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span data-lang="fa">۲. داده‌های ذخیره‌شده روی دستگاه</span>
+        <span data-lang="en">2. Data Stored Locally on Your Device</span>
+      </h2>
+      <p data-lang="fa">تنظیمات زیر تنها به صورت محلی در حافظه داخلی اپلیکیشن (<code>DataStore</code>) ذخیره می‌شوند:</p>
+      <p data-lang="en">The following preferences are stored only locally inside the app's private storage (<code>DataStore</code>):</p>
+      <ul>
+        <li>
+          <span data-lang="fa">مختصات جغرافیایی (عرض و طول)، نام شهر و منطقه زمانی انتخاب‌شده</span>
+          <span data-lang="en">Selected latitude, longitude, city name, and time zone</span>
+        </li>
+        <li>
+          <span data-lang="fa">تنظیمات محاسباتی (زوایای زیر افق، نسبت سایه عصر، حدود شب، نام کوتاه ردیف‌ها و نمایش ویجت)</span>
+          <span data-lang="en">Calculation preferences (depression angles, Asr shadow ratio, night boundaries, custom short labels, and widget visibility)</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span data-lang="fa">۳. موقعیت مکانی و ارتباطات شبکه اختیاری</span>
+        <span data-lang="en">3. Location &amp; Optional Network Requests</span>
+      </h2>
+      <p data-lang="fa">
+        دسترسی به موقعیت مکانی (<code>ACCESS_FINE_LOCATION</code> و <code>ACCESS_COARSE_LOCATION</code>) تنها زمانی استفاده می‌شود که کاربر به‌صورت دستی روی گزینه دریافت موقعیت فعلی کلیک کند. در صورت استفاده از ابزارهای تنظیم مکان، ممکن است درخواست‌های زیر تنها با هدف تکمیل همان عملیات به سرویس‌های شخص ثالث ارسال شود:
+      </p>
+      <p data-lang="en">
+        Location permissions (<code>ACCESS_FINE_LOCATION</code> and <code>ACCESS_COARSE_LOCATION</code>) are used only when you explicitly request your current location in Settings. Only while using location tools, coordinates may be sent to third-party services solely to fulfill that request:
+      </p>
+      <ul>
+        <li>
+          <span data-lang="fa"><strong>تشخیص نام شهر:</strong> ابتدا از <code>Geocoder</code> اندروید و در صورت نیاز از <a href="https://nominatim.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap Nominatim</a>.</span>
+          <span data-lang="en"><strong>Reverse geocoding (place name):</strong> Android <code>Geocoder</code> first, with fallback to <a href="https://nominatim.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap Nominatim</a>.</span>
+        </li>
+        <li>
+          <span data-lang="fa"><strong>تشخیص منطقه زمانی:</strong> از <a href="https://timeapi.io" target="_blank" rel="noopener">timeapi.io</a> و در صورت نیاز از <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>.</span>
+          <span data-lang="en"><strong>Time zone lookup:</strong> <a href="https://timeapi.io" target="_blank" rel="noopener">timeapi.io</a>, with fallback to <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>.</span>
+        </li>
+        <li>
+          <span data-lang="fa"><strong>نمایش نقشه:</strong> کاشی‌های نقشه هنگام باز کردن انتخابگر نقشه از <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> یا <a href="https://www.esri.com" target="_blank" rel="noopener">Esri World Imagery</a> بارگذاری می‌شوند.</span>
+          <span data-lang="en"><strong>Map picker tiles:</strong> Loaded when you open the map picker from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> or <a href="https://www.esri.com" target="_blank" rel="noopener">Esri World Imagery</a>.</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span data-lang="fa">۴. یکپارچه‌سازی با دستیارهای هوشمند (Android AppFunctions)</span>
+        <span data-lang="en">4. AI Assistant Integration (Android AppFunctions)</span>
+      </h2>
+      <p data-lang="fa">
+        در اندروید ۱۶ و بالاتر، این اپلیکیشن قابلیت‌های خود را از طریق <code>Android AppFunctions</code> (با مجوز سیستمی <code>BIND_APP_FUNCTION_SERVICE</code>) در دسترس دستیارهای مجاز سیستم‌عامل مانند <strong>Gemini</strong> قرار می‌دهد. زمانی که شما پرسشی مطرح می‌کنید یا دستوری می‌دهید، دستیار تنها به خروجی تابعی که برای پاسخ به درخواست شما فراخوانی شده دسترسی می‌یابد (مانند اوقات شرعی محاسبه‌شده، نام شهر/منطقه زمانی ذخیره‌شده یا تنظیمات نمایش و محاسبه). پردازش درخواست در دستیار هوشمند تابع سیاست حفظ حریم خصوصی ارائه‌دهنده آن دستیار است.
+      </p>
+      <p data-lang="en">
+        On Android 16 (API 36) and higher, this app exposes capabilities through <code>Android AppFunctions</code> (protected by the system permission <code>BIND_APP_FUNCTION_SERVICE</code>) to OS-authorized assistants such as <strong>Gemini</strong>. When you ask a question or issue a command, the assistant receives only the result of the specific function invoked (such as calculated prayer times, configured city/time zone, or calculation and widget display settings). Any processing by the AI assistant itself is governed by that assistant provider's privacy policy.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span data-lang="fa">۵. سایر مجوزها</span>
+        <span data-lang="en">5. Other Permissions</span>
+      </h2>
+      <ul>
+        <li>
+          <span data-lang="fa"><code>SCHEDULE_EXACT_ALARM</code> و <code>RECEIVE_BOOT_COMPLETED</code> و <code>WAKE_LOCK</code>: برای به‌روزرسانی به‌موقع ویجت صفحه‌اصلی در تغییر اوقات شرعی و پس از راه‌اندازی مجدد دستگاه.</span>
+          <span data-lang="en"><code>SCHEDULE_EXACT_ALARM</code>, <code>RECEIVE_BOOT_COMPLETED</code>, and <code>WAKE_LOCK</code>: Used to refresh the home-screen widget at prayer time boundaries and reschedule updates after device reboot.</span>
+        </li>
+        <li>
+          <span data-lang="fa"><code>POST_NOTIFICATIONS</code>: برای اعلان‌های مرتبط با اوقات شرعی در صورت نیاز سیستم.</span>
+          <span data-lang="en"><code>POST_NOTIFICATIONS</code>: Declared for optional prayer-time notifications.</span>
+        </li>
+        <li>
+          <span data-lang="fa"><code>INTERNET</code>: تنها برای بارگذاری نقشه و استعلام اختیاری نام شهر و منطقه زمانی هنگام تغییر موقعیت.</span>
+          <span data-lang="en"><code>INTERNET</code>: Used only for loading map tiles and optional city/time zone lookups when changing location.</span>
+        </li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>
+        <span data-lang="fa">۶. حذف داده‌ها و تماس</span>
+        <span data-lang="en">6. Data Deletion &amp; Contact</span>
+      </h2>
+      <p data-lang="fa">
+        از آنجا که تمام داده‌ها روی دستگاه شما ذخیره می‌شوند، با پاک‌کردن داده‌های اپلیکیشن (Clear Storage) یا حذف نصب آن، همه اطلاعات بلافاصله حذف می‌شوند. برای طرح سؤال درباره حریم خصوصی یا گزارش مشکل می‌توانید از صفحه <a href="https://github.com/khajavi/praytime-android/issues" target="_blank" rel="noopener">GitHub Issues</a> استفاده کنید.
+      </p>
+      <p data-lang="en">
+        Because all app data is stored locally on your device, clearing app storage or uninstalling the app immediately deletes all stored data. For privacy questions or issue reports, please open an issue on <a href="https://github.com/khajavi/praytime-android/issues" target="_blank" rel="noopener">GitHub Issues</a>.
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <a href="index.html">
+        <span data-lang="fa">بازگشت به صفحه اصلی</span>
+        <span data-lang="en">Back to Home</span>
+      </a>
+      <a href="https://github.com/khajavi/praytime-android" target="_blank" rel="noopener">praytime-android</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var btn = document.getElementById("langToggle");
+      var html = document.documentElement;
+      btn.addEventListener("click", function () {
+        var isFa = html.lang === "fa";
+        html.lang = isFa ? "en" : "fa";
+        html.dir = isFa ? "ltr" : "rtl";
+        btn.textContent = isFa ? "فارسی" : "English";
+      });
+    })();
+  </script>
+</body>
+</html>
