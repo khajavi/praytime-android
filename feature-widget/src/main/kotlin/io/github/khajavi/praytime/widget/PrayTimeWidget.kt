@@ -30,9 +30,9 @@ class PrayTimeWidget : GlanceAppWidget() {
         val FULL_SIZE = DpSize(250.dp, 200.dp)
     }
 
-    override val sizeMode: SizeMode = SizeMode.Responsive(
-        setOf(MINIMAL_SIZE, STANDARD_SIZE, FULL_SIZE)
-    )
+    // Use Exact so LocalSize.current.height reflects the real launcher widget height
+    // (Responsive would cap it at 200.dp and prematurely trim rows on taller widgets).
+    override val sizeMode: SizeMode = SizeMode.Exact
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val repository = PrayerTimesRepositoryImpl()
@@ -84,6 +84,7 @@ class PrayTimeWidget : GlanceAppWidget() {
                         nextInfo = nextInfo,
                         rows = widgetRows,
                         customLabels = savedSettings.customLabels,
+                        availableHeightDp = size.height.value,
                         modifier = GlanceModifier.fillMaxSize()
                     )
                 }
@@ -95,6 +96,7 @@ class PrayTimeWidget : GlanceAppWidget() {
                         nextInfo = nextInfo,
                         rows = widgetRows,
                         customLabels = savedSettings.customLabels,
+                        availableHeightDp = size.height.value,
                         modifier = GlanceModifier.fillMaxSize()
                     )
                 }

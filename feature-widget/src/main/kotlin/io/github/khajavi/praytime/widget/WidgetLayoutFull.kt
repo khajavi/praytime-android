@@ -46,9 +46,16 @@ fun WidgetLayoutFull(
     nextInfo: NextPrayerInfo,
     rows: List<PrayerRow>,
     customLabels: Map<String, String> = emptyMap(),
+    availableHeightDp: Float = 400f,
     modifier: GlanceModifier = GlanceModifier
 ) {
     val dateHeader = PersianCalendarHelper.formatFullDate(date)
+    val maxVisibleRows = WidgetFormatting.estimateFullVisibleRows(availableHeightDp, rows.size)
+    val visibleRows = WidgetFormatting.visibleRowsStartingAtUpcoming(
+        rows = rows,
+        nextPrayerKey = nextInfo.nextPrayer.key,
+        maxVisibleRows = maxVisibleRows
+    )
     val labelSp = when {
         rows.size <= 6 -> 16
         rows.size <= 10 -> 14
@@ -113,9 +120,9 @@ fun WidgetLayoutFull(
 
             Spacer(modifier = GlanceModifier.height(10.dp))
 
-            // Dynamic row list (no scrolling needed for typical 4-8 row selections)
+            // Start at active/next prayer when the widget height cannot fit every row at once.
             LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
-                items(rows) { row ->
+                items(visibleRows) { row ->
                     val isActive = row.isActive
                     val isNext = row.key == nextInfo.nextPrayer.key
                     val label = WidgetFormatting.fullWidgetLabel(row, customLabels)

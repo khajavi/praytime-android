@@ -44,6 +44,7 @@ fun WidgetLayoutStandard(
     nextInfo: NextPrayerInfo,
     rows: List<PrayerRow>,
     customLabels: Map<String, String> = emptyMap(),
+    availableHeightDp: Float = 140f,
     modifier: GlanceModifier = GlanceModifier
 ) {
     val nextPrayer = nextInfo.nextPrayer
@@ -183,8 +184,14 @@ fun WidgetLayoutStandard(
                 }
                 else -> {
                     val pairs = rows.chunked(2)
+                    val maxVisiblePairs = WidgetFormatting.estimateStandardPairRows(availableHeightDp)
+                    val visiblePairs = WidgetFormatting.visiblePairsStartingAtUpcoming(
+                        pairs = pairs,
+                        nextPrayerKey = nextPrayer.key,
+                        maxVisiblePairs = maxVisiblePairs
+                    )
                     LazyColumn(modifier = GlanceModifier.fillMaxSize()) {
-                        items(pairs) { pair ->
+                        items(visiblePairs) { pair ->
                             Row(
                                 modifier = GlanceModifier.fillMaxWidth().padding(vertical = 2.dp),
                                 verticalAlignment = Alignment.CenterVertically
