@@ -137,8 +137,8 @@ object FullWidgetRemoteViews {
             else -> 14f
         }
         val rowVerticalPaddingDp = when {
-            rows.size <= 6 -> 9f
-            rows.size <= 10 -> 6f
+            rows.size <= 6 -> 8f
+            rows.size <= 10 -> 5f
             else -> 4f
         }
 
@@ -157,12 +157,6 @@ object FullWidgetRemoteViews {
         )
 
         appWidgetManager.updateAppWidget(appWidgetId, root)
-
-        if (scrollIndex > 0) {
-            val scrollOnly = RemoteViews(context.packageName, R.layout.widget_full_root)
-            scrollOnly.setScrollPosition(R.id.widget_prayer_list, scrollIndex)
-            appWidgetManager.partiallyUpdateAppWidget(appWidgetId, scrollOnly)
-        }
     }
 
     @RequiresApi(Build.VERSION_CODES.S)

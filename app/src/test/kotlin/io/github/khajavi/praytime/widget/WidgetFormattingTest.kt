@@ -47,6 +47,14 @@ class WidgetFormattingTest {
                 maxVisibleRows = 3
             )
         ).isEqualTo(5)
+        // maxVisibleRows=4 -> bottomOffset=(4-1)/2=1 -> never overshoots into clipping the row above
+        assertThat(
+            WidgetFormatting.upcomingScrollIndex(
+                rows = rows,
+                nextPrayerKey = "sunset",
+                maxVisibleRows = 4
+            )
+        ).isEqualTo(5)
     }
 
     @Test

@@ -58,10 +58,10 @@ object WidgetFormatting {
      * Conservatively estimates how many rows fit vertically in [WidgetLayoutFull] without scrolling.
      */
     fun estimateFullVisibleRows(availableHeightDp: Float, totalRows: Int): Int {
-        val chromeHeightDp = 86f
+        val chromeHeightDp = 76f
         val rowHeightDp = when {
-            totalRows <= 6 -> 46f
-            totalRows <= 10 -> 38f
+            totalRows <= 6 -> 44f
+            totalRows <= 10 -> 36f
             else -> 32f
         }
         return ((availableHeightDp - chromeHeightDp) / rowHeightDp).toInt().coerceAtLeast(1)
@@ -90,7 +90,7 @@ object WidgetFormatting {
             ?: rows.indexOfFirst { it.isActive }.takeIf { it >= 0 }
             ?: return 0
 
-        val bottomOffset = maxVisibleRows / 2
+        val bottomOffset = ((maxVisibleRows - 1) / 2).coerceAtLeast(0)
         val targetBottom = (nextIndex + bottomOffset).coerceIn(0, rows.lastIndex)
         // If even the bottom of the centered window fits in the initial viewport, no scroll needed.
         return if (targetBottom < maxVisibleRows) 0 else targetBottom
