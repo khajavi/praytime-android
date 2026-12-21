@@ -112,29 +112,6 @@ class WidgetFormattingTest {
     }
 
     @Test
-    fun `accounts for leading prev-day row when computing centered scroll target`() {
-        val rows = listOf(
-            row("sobh", isPassed = true),
-            row("pfsbh", isPassed = true),
-            row("zohr", isPassed = true),
-            row("asr27", isPassed = true, isActive = true),
-            row("sunset"),
-            row("maghreb"),
-            row("esha")
-        )
-        // leadingItems=1 puts sunset at list index 5; maxVisibleRows=3 -> bottomOffset=1 -> target=6
-        assertThat(
-            WidgetFormatting.upcomingScrollIndex(
-                rows = rows,
-                nextPrayerKey = "sunset",
-                maxVisibleRows = 3,
-                leadingItems = 1,
-                trailingItems = 1
-            )
-        ).isEqualTo(6)
-    }
-
-    @Test
     fun `estimateFullVisibleRows scales with height`() {
         assertThat(WidgetFormatting.estimateFullVisibleRows(availableHeightDp = 200f, totalRows = 7)).isEqualTo(3)
         assertThat(WidgetFormatting.estimateFullVisibleRows(availableHeightDp = 360f, totalRows = 7)).isAtLeast(7)
