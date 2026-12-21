@@ -33,23 +33,6 @@ class PrayTimeWidgetReceiver : GlanceAppWidgetReceiver() {
                 handleDayAction(context, intent, resetToToday = false, delta = 1)
                 return
             }
-            FullWidgetRemoteViews.ACTION_LIST_ITEM_CLICK -> {
-                when (intent.getStringExtra(FullWidgetRemoteViews.EXTRA_ROW_ACTION)) {
-                    FullWidgetRemoteViews.ROW_ACTION_PREV_DAY ->
-                        handleDayAction(context, intent, resetToToday = false, delta = -1)
-                    FullWidgetRemoteViews.ROW_ACTION_NEXT_DAY ->
-                        handleDayAction(context, intent, resetToToday = false, delta = 1)
-                    else -> {
-                        val launchIntent = context.packageManager
-                            .getLaunchIntentForPackage(context.packageName)
-                            ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        if (launchIntent != null) {
-                            context.startActivity(launchIntent)
-                        }
-                    }
-                }
-                return
-            }
         }
         super.onReceive(context, intent)
     }

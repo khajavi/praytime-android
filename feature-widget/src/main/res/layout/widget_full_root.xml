@@ -79,7 +79,7 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Full scrollable list: prev-day row + all enabled rows + next-day row -->
+    <!-- Full scrollable list of all enabled prayer rows -->
     <ListView
         android:id="@+id/widget_prayer_list"
         android:layout_width="match_parent"
