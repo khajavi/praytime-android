@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -25,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,23 +47,29 @@ fun PrayerRowCard(
 ) {
     val isActive = prayerRow.isActive
     val isPassed = prayerRow.isPassed
+    val categoryAccent = when (prayerRow.category) {
+        PrayerCategory.DAWN -> PrayerDawnAccent
+        PrayerCategory.NOON -> PrayerNoonAccent
+        PrayerCategory.DUSK -> PrayerDuskAccent
+        PrayerCategory.NIGHT -> PrayerNightAccent
+    }
 
     val containerColor = when {
         isActive -> MaterialTheme.colorScheme.primaryContainer
-        isPassed -> MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
-        else -> MaterialTheme.colorScheme.surface
+        isPassed -> categoryAccent.copy(alpha = 0.07f).compositeOver(MaterialTheme.colorScheme.surface)
+        else -> categoryAccent.copy(alpha = 0.14f).compositeOver(MaterialTheme.colorScheme.surface)
     }
 
     val contentColor = when {
         isActive -> MaterialTheme.colorScheme.onPrimaryContainer
-        isPassed -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
+        isPassed -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
         else -> MaterialTheme.colorScheme.onSurface
     }
 
     val border = if (isActive) {
         BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
     } else {
-        BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
+        BorderStroke(0.5.dp, categoryAccent.copy(alpha = if (isPassed) 0.15f else 0.30f))
     }
 
     Card(
@@ -85,19 +91,11 @@ fun PrayerRowCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            // Right Side (RTL): Category indicator + Prayer label + Parameter tag
+            // Right Side (RTL): Prayer label + Parameter tag
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.weight(1f)
             ) {
-                // Category or Active Dot
-                CategoryIndicatorDot(
-                    category = prayerRow.category,
-                    isActive = isActive
-                )
-
-                Spacer(modifier = Modifier.width(10.dp))
-
                 Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
@@ -148,26 +146,6 @@ fun PrayerRowCard(
             }
         }
     }
-}
-
-@Composable
-private fun CategoryIndicatorDot(
-    category: PrayerCategory,
-    isActive: Boolean
-) {
-    val color = when (category) {
-        PrayerCategory.DAWN -> PrayerDawnAccent
-        PrayerCategory.NOON -> PrayerNoonAccent
-        PrayerCategory.DUSK -> PrayerDuskAccent
-        PrayerCategory.NIGHT -> PrayerNightAccent
-    }
-
-    Box(
-        modifier = Modifier
-            .size(10.dp)
-            .clip(CircleShape)
-            .background(if (isActive) MaterialTheme.colorScheme.primary else color)
-    )
 }
 
 @Composable

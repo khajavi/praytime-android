@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -52,6 +51,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -297,16 +297,10 @@ private fun CategorySectionHeader(category: PrayerCategory) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 6.dp, bottom = 0.dp, start = 4.dp, end = 4.dp),
+            .padding(top = 8.dp, bottom = 0.dp, start = 4.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(10.dp)
-                .clip(CircleShape)
-                .background(accent)
-        )
         Text(
             text = category.labelFa,
             style = MaterialTheme.typography.titleSmall,
@@ -315,7 +309,7 @@ private fun CategorySectionHeader(category: PrayerCategory) {
         )
         HorizontalDivider(
             modifier = Modifier.weight(1f),
-            color = accent.copy(alpha = 0.25f)
+            color = accent.copy(alpha = 0.35f)
         )
     }
 }
@@ -345,22 +339,31 @@ private fun PrayerKeyConfigCard(
         label = "chevronRotation"
     )
 
+    val isEnabled = inApp || inWidget
+    val baseSurface = if (expanded) {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    } else {
+        MaterialTheme.colorScheme.surfaceContainer
+    }
+    val tintAlpha = when {
+        expanded -> 0.20f
+        isEnabled -> 0.14f
+        else -> 0.05f
+    }
+    val tintedContainer = accent.copy(alpha = tintAlpha).compositeOver(baseSurface)
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = if (expanded) {
-                MaterialTheme.colorScheme.surfaceContainerHigh
-            } else {
-                MaterialTheme.colorScheme.surfaceContainer
-            }
+            containerColor = tintedContainer
         ),
         border = if (expanded) {
-            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
+            BorderStroke(1.dp, accent.copy(alpha = 0.6f))
         } else {
-            null
+            BorderStroke(0.5.dp, accent.copy(alpha = if (isEnabled) 0.26f else 0.10f))
         }
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
@@ -373,13 +376,6 @@ private fun PrayerKeyConfigCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(if (inApp || inWidget) accent else accent.copy(alpha = 0.3f))
-                )
-
                 Column(
                     modifier = Modifier.weight(1f),
                     verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -394,7 +390,7 @@ private fun PrayerKeyConfigCard(
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            color = if (inApp || inWidget) {
+                            color = if (isEnabled) {
                                 MaterialTheme.colorScheme.onSurface
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
@@ -402,12 +398,17 @@ private fun PrayerKeyConfigCard(
                             modifier = Modifier.weight(1f, fill = false)
                         )
                         if (isModified) {
-                            Box(
-                                modifier = Modifier
-                                    .size(6.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.tertiary)
-                            )
+                            Surface(
+                                shape = RoundedCornerShape(6.dp),
+                                color = MaterialTheme.colorScheme.tertiaryContainer
+                            ) {
+                                Text(
+                                    text = "سفارشی",
+                                    modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp),
+                                    color = MaterialTheme.colorScheme.onTertiaryContainer
+                                )
+                            }
                         }
                     }
 
