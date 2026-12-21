@@ -216,10 +216,11 @@ class PrayerTimesRepositoryTest {
         assertThat(settingsRepo.getSettings().fajrAngle).isEqualTo(18.0)
         assertThat(settingsRepo.getSettings().includeSeconds).isTrue()
 
-        // Reset to defaults
+        // Reset to defaults (preserves location, resets calculation settings)
         settingsRepo.resetToDefaults()
-        assertThat(settingsRepo.getLocation().cityName).isEqualTo("تهران")
+        assertThat(settingsRepo.getLocation().cityName).isEqualTo("مشهد")
         assertThat(settingsRepo.getSettings().fajrAngle).isEqualTo(17.7)
+        assertThat(settingsRepo.getSettings().includeSeconds).isFalse()
     }
 
     @Test

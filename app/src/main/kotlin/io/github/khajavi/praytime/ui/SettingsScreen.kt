@@ -234,7 +234,7 @@ fun SettingsScreen(
                     )
                 ) {
                     Text(
-                        text = "بازنشانی به مقادیر پیش‌فرض تهران",
+                        text = "بازنشانی به مقادیر پیش‌فرض",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold
                     )

@@ -40,7 +40,7 @@ interface SettingsRepository {
     suspend fun updateLocation(location: GeoLocation)
 
     /**
-     * Resets location to Tehran and angles to Iranian standards.
+     * Resets calculation and display settings to defaults while preserving the configured location.
      */
     suspend fun resetToDefaults()
 }

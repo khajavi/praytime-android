@@ -111,15 +111,18 @@ class SettingsAppFunctionsTest {
     }
 
     @Test
-    fun `resetSettings requires explicit confirmation`() = runTest {
+    fun `resetSettings requires explicit confirmation and preserves location`() = runTest {
         functions.setCityLocation("Shiraz")
+        functions.setIncludeSeconds(true)
 
         val unconfirmed = functions.resetSettings(confirm = false)
         assertThat(unconfirmed.success).isFalse()
         assertThat(settingsRepo.getLocation().cityName).isEqualTo("شیراز")
+        assertThat(settingsRepo.getSettings().includeSeconds).isTrue()
 
         val confirmed = functions.resetSettings(confirm = true)
         assertThat(confirmed.success).isTrue()
-        assertThat(settingsRepo.getLocation().cityName).isEqualTo("تهران")
+        assertThat(settingsRepo.getLocation().cityName).isEqualTo("شیراز")
+        assertThat(settingsRepo.getSettings().includeSeconds).isFalse()
     }
 }

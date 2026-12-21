@@ -34,6 +34,5 @@ class InMemorySettingsRepository(
 
     override suspend fun resetToDefaults() {
         _settingsFlow.value = CalculationSettings()
-        _locationFlow.value = GeoLocation.TEHRAN
     }
 }

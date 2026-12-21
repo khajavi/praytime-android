@@ -302,7 +302,7 @@ class SettingsViewModel(
     fun resetToDefaults() {
         viewModelScope.launch {
             controller.resetAllToDefaults()
-            _statusMessage.value = "تنظیمات به حالت پیش‌فرض تهران بازنشانی شد."
+            _statusMessage.value = "تنظیمات به حالت پیش‌فرض بازنشانی شد (موقعیت مکانی حفظ شد)."
         }
     }
 

@@ -167,7 +167,7 @@ class SettingsAppFunctions(
             return SettingsUpdateResult(
                 success = false,
                 updatedKey = null,
-                message = "Confirmation required: call resetSettings(confirm = true) to reset location to Tehran and clear all custom angles, labels, night bounds, and visibility settings.",
+                message = "Confirmation required: call resetSettings(confirm = true) to clear all custom angles, labels, night bounds, and visibility settings (your location will be preserved).",
                 settings = buildSnapshot(location, current)
             )
         }
@@ -177,7 +177,7 @@ class SettingsAppFunctions(
         return SettingsUpdateResult(
             success = true,
             updatedKey = null,
-            message = "All settings and location have been reset to Tehran defaults.",
+            message = "All calculation and display settings have been reset to defaults. Location was preserved.",
             settings = buildSnapshot(location, updated)
         )
     }

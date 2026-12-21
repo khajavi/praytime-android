@@ -145,8 +145,18 @@ class DataStoreSettingsRepository(private val context: Context) : SettingsReposi
     }
 
     override suspend fun resetToDefaults() {
+        val locationKeys: Set<Preferences.Key<*>> = setOf(
+            Keys.LATITUDE,
+            Keys.LONGITUDE,
+            Keys.ALTITUDE,
+            Keys.CITY_NAME,
+            Keys.TIME_ZONE_ID,
+            Keys.IS_AUTO_LOCATION
+        )
         context.dataStore.edit { prefs ->
-            prefs.clear()
+            prefs.asMap().keys.toList()
+                .filterNot { it in locationKeys }
+                .forEach { prefs.remove(it) }
         }
     }
 }

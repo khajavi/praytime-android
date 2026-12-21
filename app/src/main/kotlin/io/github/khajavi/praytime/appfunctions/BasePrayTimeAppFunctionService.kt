@@ -238,11 +238,11 @@ abstract class BasePrayTimeAppFunctionService : AppFunctionService() {
     )
 
     /**
-     * Resets all calculation settings, custom labels, visibility preferences, and location back to Tehran defaults.
+     * Resets all calculation settings, custom labels, and visibility preferences back to defaults while preserving the saved location.
      *
      * Safeguarded destructive action: does nothing unless `confirm` is explicitly set to true.
      *
-     * @param confirm Must be true to execute the full reset. If false, returns a confirmation-required message without wiping settings.
+     * @param confirm Must be true to execute the reset. If false, returns a confirmation-required message without wiping settings.
      * @return Result indicating whether the reset ran and the current settings snapshot.
      */
     @AppFunctionDeclaration(isDescribedByKDoc = true)

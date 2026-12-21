@@ -46,6 +46,7 @@ class PrayTimeAppFunctionServiceTest {
         runBlocking {
             originalLocation = app.container.settingsRepository.getLocation()
             originalSettings = app.container.settingsRepository.getSettings()
+            app.container.settingsRepository.updateLocation(GeoLocation.TEHRAN)
             app.container.settingsRepository.resetToDefaults()
         }
 
