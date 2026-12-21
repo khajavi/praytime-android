@@ -29,27 +29,28 @@ class WidgetFormattingTest {
     }
 
     @Test
-    fun `scrolls to active prayer when active and next both fit`() {
+    fun `centers next prayer in three-row viewport by targeting row below it`() {
         val rows = listOf(
             row("sobh", isPassed = true),
             row("pfsbh", isPassed = true),
-            row("zohr", isPassed = true, isActive = true),
-            row("asr27"),
+            row("zohr", isPassed = true),
+            row("asr27", isPassed = true, isActive = true),
             row("sunset"),
             row("maghreb"),
             row("esha")
         )
+        // maxVisibleRows=3 -> bottomOffset=1 -> target bottom=4+1=5 -> viewport shows [3, 4(center), 5]
         assertThat(
             WidgetFormatting.upcomingScrollIndex(
                 rows = rows,
-                nextPrayerKey = "asr27",
-                maxVisibleRows = 2
+                nextPrayerKey = "sunset",
+                maxVisibleRows = 3
             )
-        ).isEqualTo(2)
+        ).isEqualTo(5)
     }
 
     @Test
-    fun `scrolls directly to next prayer when only one row fits`() {
+    fun `targets next prayer directly when only one row fits`() {
         val rows = listOf(
             row("sobh", isPassed = true),
             row("zohr", isPassed = true, isActive = true),
@@ -66,7 +67,7 @@ class WidgetFormattingTest {
     }
 
     @Test
-    fun `clamps scroll index near end of day to keep viewport filled`() {
+    fun `clamps scroll target to last row near end of day`() {
         val rows = listOf(
             row("sobh", isPassed = true),
             row("zohr", isPassed = true),
@@ -80,13 +81,32 @@ class WidgetFormattingTest {
                 nextPrayerKey = "esha",
                 maxVisibleRows = 3
             )
-        ).isEqualTo(2)
+        ).isEqualTo(4)
     }
 
     @Test
-    fun `estimateFullVisibleRows scales conservatively with height`() {
-        assertThat(WidgetFormatting.estimateFullVisibleRows(availableHeightDp = 200f, totalRows = 7)).isEqualTo(2)
-        assertThat(WidgetFormatting.estimateFullVisibleRows(availableHeightDp = 420f, totalRows = 7)).isAtLeast(7)
+    fun `returns zero when centered window already fits in initial viewport`() {
+        val rows = listOf(
+            row("sobh", isActive = true),
+            row("pfsbh"),
+            row("zohr"),
+            row("asr27"),
+            row("sunset")
+        )
+        // nextIndex=1, maxVisibleRows=3 -> targetBottom=2 < 3 -> no scroll needed
+        assertThat(
+            WidgetFormatting.upcomingScrollIndex(
+                rows = rows,
+                nextPrayerKey = "pfsbh",
+                maxVisibleRows = 3
+            )
+        ).isEqualTo(0)
+    }
+
+    @Test
+    fun `estimateFullVisibleRows scales with height`() {
+        assertThat(WidgetFormatting.estimateFullVisibleRows(availableHeightDp = 200f, totalRows = 7)).isEqualTo(3)
+        assertThat(WidgetFormatting.estimateFullVisibleRows(availableHeightDp = 360f, totalRows = 7)).isAtLeast(7)
         assertThat(WidgetFormatting.estimateFullVisibleRows(availableHeightDp = 120f, totalRows = 18)).isEqualTo(1)
     }
 }

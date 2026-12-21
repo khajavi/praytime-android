@@ -58,20 +58,24 @@ object WidgetFormatting {
      * Conservatively estimates how many rows fit vertically in [WidgetLayoutFull] without scrolling.
      */
     fun estimateFullVisibleRows(availableHeightDp: Float, totalRows: Int): Int {
-        val chromeHeightDp = 90f
+        val chromeHeightDp = 86f
         val rowHeightDp = when {
-            totalRows <= 6 -> 52f
-            totalRows <= 10 -> 44f
-            else -> 38f
+            totalRows <= 6 -> 46f
+            totalRows <= 10 -> 38f
+            else -> 32f
         }
         return ((availableHeightDp - chromeHeightDp) / rowHeightDp).toInt().coerceAtLeast(1)
     }
 
     /**
-     * Computes the scroll position for a full list of [rows] so that when [rows] overflows
-     * [maxVisibleRows], the viewport scrolls to the active prayer (when both active and next fit)
-     * or directly to the next prayer while keeping every enabled row in the scrollable list.
-     * Returns `0` when all rows fit or when no scrolling is needed.
+     * Computes the `RemoteViews.setScrollPosition` target index so the upcoming [nextPrayerKey]
+     * lands near the vertical **center** of a [maxVisibleRows]-row `ListView` while keeping every
+     * enabled row in the scrollable list.
+     *
+     * Note: Android's `AbsListView.smoothScrollToPosition(pos)` (invoked by `setScrollPosition`)
+     * scrolls down until `pos` is visible at the **bottom** edge of the viewport, so we target
+     * `nextIndex + (maxVisibleRows / 2)` (clamped to the last row) to center `nextIndex`.
+     * Returns `0` when all rows fit or no scrolling is needed.
      */
     fun upcomingScrollIndex(
         rows: List<PrayerRow>,
@@ -81,32 +85,14 @@ object WidgetFormatting {
         if (rows.isEmpty() || maxVisibleRows <= 0 || rows.size <= maxVisibleRows) {
             return 0
         }
-        val activeIndex = rows.indexOfFirst { it.isActive }
         val nextIndex = rows.indexOfFirst { it.key == nextPrayerKey }
-        return computeUpcomingStartIndex(
-            totalCount = rows.size,
-            activeIndex = activeIndex,
-            nextIndex = nextIndex,
-            maxVisibleCount = maxVisibleRows
-        )
-    }
+            .takeIf { it >= 0 }
+            ?: rows.indexOfFirst { it.isActive }.takeIf { it >= 0 }
+            ?: return 0
 
-    private fun computeUpcomingStartIndex(
-        totalCount: Int,
-        activeIndex: Int,
-        nextIndex: Int,
-        maxVisibleCount: Int
-    ): Int {
-        val desiredStart = when {
-            maxVisibleCount >= 2 &&
-                activeIndex >= 0 &&
-                nextIndex >= activeIndex &&
-                (nextIndex - activeIndex) < maxVisibleCount -> activeIndex
-            nextIndex >= 0 -> nextIndex
-            activeIndex >= 0 -> activeIndex
-            else -> 0
-        }
-        val maxStart = (totalCount - maxVisibleCount).coerceAtLeast(0)
-        return desiredStart.coerceIn(0, maxStart)
+        val bottomOffset = maxVisibleRows / 2
+        val targetBottom = (nextIndex + bottomOffset).coerceIn(0, rows.lastIndex)
+        // If even the bottom of the centered window fits in the initial viewport, no scroll needed.
+        return if (targetBottom < maxVisibleRows) 0 else targetBottom
     }
 }
