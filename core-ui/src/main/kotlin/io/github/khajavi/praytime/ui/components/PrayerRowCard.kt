@@ -24,7 +24,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -47,29 +46,23 @@ fun PrayerRowCard(
 ) {
     val isActive = prayerRow.isActive
     val isPassed = prayerRow.isPassed
-    val categoryAccent = when (prayerRow.category) {
-        PrayerCategory.DAWN -> PrayerDawnAccent
-        PrayerCategory.NOON -> PrayerNoonAccent
-        PrayerCategory.DUSK -> PrayerDuskAccent
-        PrayerCategory.NIGHT -> PrayerNightAccent
-    }
 
     val containerColor = when {
         isActive -> MaterialTheme.colorScheme.primaryContainer
-        isPassed -> categoryAccent.copy(alpha = 0.07f).compositeOver(MaterialTheme.colorScheme.surface)
-        else -> categoryAccent.copy(alpha = 0.14f).compositeOver(MaterialTheme.colorScheme.surface)
+        isPassed -> MaterialTheme.colorScheme.surface.copy(alpha = 0.6f)
+        else -> MaterialTheme.colorScheme.surface
     }
 
     val contentColor = when {
         isActive -> MaterialTheme.colorScheme.onPrimaryContainer
-        isPassed -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+        isPassed -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.55f)
         else -> MaterialTheme.colorScheme.onSurface
     }
 
     val border = if (isActive) {
         BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
     } else {
-        BorderStroke(0.5.dp, categoryAccent.copy(alpha = if (isPassed) 0.15f else 0.30f))
+        BorderStroke(0.5.dp, MaterialTheme.colorScheme.outlineVariant)
     }
 
     Card(

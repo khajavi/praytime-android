@@ -44,7 +44,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -306,16 +305,12 @@ private fun ExpandableCategoryCard(
         PrayerCategory.NIGHT -> PrayerNightAccent
     }
 
-    val sectionContainer = accentColor.copy(alpha = 0.08f)
-        .compositeOver(MaterialTheme.colorScheme.surfaceContainerLow)
-
     Card(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(
-            containerColor = sectionContainer
-        ),
-        border = BorderStroke(0.5.dp, accentColor.copy(alpha = 0.25f))
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        )
     ) {
         Column(
             modifier = Modifier
@@ -335,7 +330,7 @@ private fun ExpandableCategoryCard(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = accentColor
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Text(

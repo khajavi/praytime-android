@@ -51,7 +51,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
-import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
@@ -340,17 +339,6 @@ private fun PrayerKeyConfigCard(
     )
 
     val isEnabled = inApp || inWidget
-    val baseSurface = if (expanded) {
-        MaterialTheme.colorScheme.surfaceContainerHigh
-    } else {
-        MaterialTheme.colorScheme.surfaceContainer
-    }
-    val tintAlpha = when {
-        expanded -> 0.20f
-        isEnabled -> 0.14f
-        else -> 0.05f
-    }
-    val tintedContainer = accent.copy(alpha = tintAlpha).compositeOver(baseSurface)
 
     Card(
         modifier = Modifier
@@ -358,12 +346,16 @@ private fun PrayerKeyConfigCard(
             .animateContentSize(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(
-            containerColor = tintedContainer
+            containerColor = if (expanded) {
+                MaterialTheme.colorScheme.surfaceContainerHigh
+            } else {
+                MaterialTheme.colorScheme.surfaceContainer
+            }
         ),
         border = if (expanded) {
-            BorderStroke(1.dp, accent.copy(alpha = 0.6f))
+            BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.5f))
         } else {
-            BorderStroke(0.5.dp, accent.copy(alpha = if (isEnabled) 0.26f else 0.10f))
+            null
         }
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
