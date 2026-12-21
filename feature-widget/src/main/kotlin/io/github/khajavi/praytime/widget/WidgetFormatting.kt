@@ -68,61 +68,27 @@ object WidgetFormatting {
     }
 
     /**
-     * Conservatively estimates how many 2-column pair rows fit in [WidgetLayoutStandard]'s
-     * scrollable overflow list.
+     * Computes the scroll position for a full list of [rows] so that when [rows] overflows
+     * [maxVisibleRows], the viewport scrolls to the active prayer (when both active and next fit)
+     * or directly to the next prayer while keeping every enabled row in the scrollable list.
+     * Returns `0` when all rows fit or when no scrolling is needed.
      */
-    fun estimateStandardPairRows(availableHeightDp: Float): Int {
-        val chromeHeightDp = 69f
-        val pairRowHeightDp = 32f
-        return ((availableHeightDp - chromeHeightDp) / pairRowHeightDp).toInt().coerceAtLeast(1)
-    }
-
-    /**
-     * When [rows] overflows [maxVisibleRows], returns a trailing slice starting at the active
-     * prayer (when both active and next still fit) or at the next prayer so the upcoming entry
-     * is immediately visible without requiring manual scrolling in Glance [LazyColumn].
-     * Clamps start index so end-of-day viewports remain filled.
-     */
-    fun visibleRowsStartingAtUpcoming(
+    fun upcomingScrollIndex(
         rows: List<PrayerRow>,
         nextPrayerKey: String,
         maxVisibleRows: Int
-    ): List<PrayerRow> {
+    ): Int {
         if (rows.isEmpty() || maxVisibleRows <= 0 || rows.size <= maxVisibleRows) {
-            return rows
+            return 0
         }
         val activeIndex = rows.indexOfFirst { it.isActive }
         val nextIndex = rows.indexOfFirst { it.key == nextPrayerKey }
-        val startIndex = computeUpcomingStartIndex(
+        return computeUpcomingStartIndex(
             totalCount = rows.size,
             activeIndex = activeIndex,
             nextIndex = nextIndex,
             maxVisibleCount = maxVisibleRows
         )
-        return rows.subList(startIndex, rows.size)
-    }
-
-    /**
-     * Pair-grouped equivalent of [visibleRowsStartingAtUpcoming] for the 2-column overflow list
-     * in [WidgetLayoutStandard].
-     */
-    fun visiblePairsStartingAtUpcoming(
-        pairs: List<List<PrayerRow>>,
-        nextPrayerKey: String,
-        maxVisiblePairs: Int
-    ): List<List<PrayerRow>> {
-        if (pairs.isEmpty() || maxVisiblePairs <= 0 || pairs.size <= maxVisiblePairs) {
-            return pairs
-        }
-        val activeIndex = pairs.indexOfFirst { pair -> pair.any { it.isActive } }
-        val nextIndex = pairs.indexOfFirst { pair -> pair.any { it.key == nextPrayerKey } }
-        val startIndex = computeUpcomingStartIndex(
-            totalCount = pairs.size,
-            activeIndex = activeIndex,
-            nextIndex = nextIndex,
-            maxVisibleCount = maxVisiblePairs
-        )
-        return pairs.subList(startIndex, pairs.size)
     }
 
     private fun computeUpcomingStartIndex(

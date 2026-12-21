@@ -184,14 +184,8 @@ fun WidgetLayoutStandard(
                 }
                 else -> {
                     val pairs = rows.chunked(2)
-                    val maxVisiblePairs = WidgetFormatting.estimateStandardPairRows(availableHeightDp)
-                    val visiblePairs = WidgetFormatting.visiblePairsStartingAtUpcoming(
-                        pairs = pairs,
-                        nextPrayerKey = nextPrayer.key,
-                        maxVisiblePairs = maxVisiblePairs
-                    )
                     LazyColumn(modifier = GlanceModifier.fillMaxSize()) {
-                        items(visiblePairs) { pair ->
+                        items(pairs) { pair ->
                             Row(
                                 modifier = GlanceModifier.fillMaxWidth().padding(vertical = 2.dp),
                                 verticalAlignment = Alignment.CenterVertically

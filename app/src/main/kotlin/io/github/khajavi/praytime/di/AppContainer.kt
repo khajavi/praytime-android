@@ -9,7 +9,7 @@ import io.github.khajavi.praytime.background.ExactAlarmScheduler
 import io.github.khajavi.praytime.data.DataStoreSettingsRepository
 import io.github.khajavi.praytime.data.PrayerSettingsController
 import io.github.khajavi.praytime.data.repository.PrayerTimesRepositoryImpl
-import io.github.khajavi.praytime.widget.PrayTimeWidget
+import io.github.khajavi.praytime.widget.FullWidgetRemoteViews
 import java.time.ZoneId
 
 /**
@@ -63,6 +63,6 @@ class AppContainer(context: Context) {
             context = appContext,
             triggerAtMillis = nextInfo.nextPrayer.timestamp
         )
-        PrayTimeWidget().updateAll(appContext)
+        FullWidgetRemoteViews.updateAll(appContext)
     }
 }

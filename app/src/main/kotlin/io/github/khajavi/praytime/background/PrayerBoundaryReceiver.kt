@@ -6,7 +6,7 @@ import android.content.Intent
 import androidx.glance.appwidget.updateAll
 import io.github.khajavi.praytime.data.DataStoreSettingsRepository
 import io.github.khajavi.praytime.data.repository.PrayerTimesRepositoryImpl
-import io.github.khajavi.praytime.widget.PrayTimeWidget
+import io.github.khajavi.praytime.widget.FullWidgetRemoteViews
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -25,7 +25,7 @@ class PrayerBoundaryReceiver : BroadcastReceiver() {
         scope.launch {
             try {
                 // 1. Refresh all Glance widgets immediately to reflect the new active prayer
-                PrayTimeWidget().updateAll(context)
+                FullWidgetRemoteViews.updateAll(context)
 
                 // 2. Compute the subsequent prayer boundary and schedule the alarm
                 val repository = PrayerTimesRepositoryImpl()

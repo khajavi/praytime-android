@@ -34,9 +34,9 @@ import io.github.khajavi.praytime.model.PrayerRow
 import java.time.LocalDate
 
 /**
- * 4x4 Full Glance Layout:
- * Displays a single clean header and the user's selected widget rows, scaling label
- * and time typography dynamically up to 16sp/18sp when fewer rows are selected.
+ * 4x4 Full Glance Layout (fallback for API < 31; on API 31+, [FullWidgetRemoteViews] renders
+ * the root `ListView` with `setScrollPosition` so all enabled rows stay scrollable while
+ * auto-scrolling to the active/next prayer).
  */
 @Composable
 fun WidgetLayoutFull(
@@ -50,12 +50,6 @@ fun WidgetLayoutFull(
     modifier: GlanceModifier = GlanceModifier
 ) {
     val dateHeader = PersianCalendarHelper.formatFullDate(date)
-    val maxVisibleRows = WidgetFormatting.estimateFullVisibleRows(availableHeightDp, rows.size)
-    val visibleRows = WidgetFormatting.visibleRowsStartingAtUpcoming(
-        rows = rows,
-        nextPrayerKey = nextInfo.nextPrayer.key,
-        maxVisibleRows = maxVisibleRows
-    )
     val labelSp = when {
         rows.size <= 6 -> 16
         rows.size <= 10 -> 14
@@ -120,9 +114,9 @@ fun WidgetLayoutFull(
 
             Spacer(modifier = GlanceModifier.height(10.dp))
 
-            // Start at active/next prayer when the widget height cannot fit every row at once.
+            // Keep every enabled row in the scrollable list
             LazyColumn(modifier = GlanceModifier.fillMaxWidth().defaultWeight()) {
-                items(visibleRows) { row ->
+                items(rows) { row ->
                     val isActive = row.isActive
                     val isNext = row.key == nextInfo.nextPrayer.key
                     val label = WidgetFormatting.fullWidgetLabel(row, customLabels)

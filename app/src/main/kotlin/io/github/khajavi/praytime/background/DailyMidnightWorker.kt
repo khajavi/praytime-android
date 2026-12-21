@@ -10,7 +10,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import io.github.khajavi.praytime.data.DataStoreSettingsRepository
 import io.github.khajavi.praytime.data.repository.PrayerTimesRepositoryImpl
-import io.github.khajavi.praytime.widget.PrayTimeWidget
+import io.github.khajavi.praytime.widget.FullWidgetRemoteViews
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalTime
@@ -43,7 +43,7 @@ class DailyMidnightWorker(
         repository.getPrayerTimesForDate(tomorrow, location, settings, nowMillis)
 
         // 2. Trigger Glance widgets update
-        PrayTimeWidget().updateAll(applicationContext)
+        FullWidgetRemoteViews.updateAll(applicationContext)
 
         // 3. Schedule next exact prayer boundary
         val nextInfo = repository.getNextPrayerInfo(location, settings, nowMillis)
