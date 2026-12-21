@@ -27,13 +27,49 @@ import java.time.ZoneId
 /**
  * Renders the full-size (>= 170dp) widget directly with a root-level [android.widget.ListView]
  * on Android 12+ (API 31+) so that:
- *  - EVERY enabled prayer row stays in the scrollable list (nothing is trimmed or hidden), AND
- *  - `RemoteViews.setScrollPosition` can auto-scroll directly to the active/next prayer
- *    (which Android forbids on nested `AndroidRemoteViews` inside Glance).
+ *  - EVERY enabled prayer row stays in the scrollable list (nothing is trimmed or hidden),
+ *  - Inline "روز قبل" / "روز بعد" rows and header ‹/› buttons switch the widget's displayed day
+ *    and update the header title date, and
+ *  - `RemoteViews.setScrollPosition` auto-scrolls today's upcoming prayer to the center.
  */
 object FullWidgetRemoteViews {
 
     const val ACTION_REFRESH = "io.github.khajavi.praytime.widget.ACTION_REFRESH"
+    const val ACTION_PREV_DAY = "io.github.khajavi.praytime.widget.ACTION_PREV_DAY"
+    const val ACTION_NEXT_DAY = "io.github.khajavi.praytime.widget.ACTION_NEXT_DAY"
+    const val ACTION_LIST_ITEM_CLICK = "io.github.khajavi.praytime.widget.ACTION_LIST_ITEM_CLICK"
+
+    const val EXTRA_ROW_ACTION = "extra_row_action"
+    const val ROW_ACTION_OPEN_APP = "open_app"
+    const val ROW_ACTION_PREV_DAY = "prev_day"
+    const val ROW_ACTION_NEXT_DAY = "next_day"
+
+    private const val PREFS_NAME = "praytime_widget_state"
+    private const val KEY_DAY_OFFSET_PREFIX = "day_offset_"
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    fun getDayOffset(context: Context, appWidgetId: Int): Int =
+        prefs(context).getInt(KEY_DAY_OFFSET_PREFIX + appWidgetId, 0)
+
+    fun setDayOffset(context: Context, appWidgetId: Int, offset: Int) {
+        prefs(context).edit()
+            .putInt(KEY_DAY_OFFSET_PREFIX + appWidgetId, offset.coerceIn(-3650, 3650))
+            .apply()
+    }
+
+    fun shiftDayOffset(context: Context, appWidgetId: Int, delta: Int): Int {
+        val next = (getDayOffset(context, appWidgetId) + delta).coerceIn(-3650, 3650)
+        setDayOffset(context, appWidgetId, next)
+        return next
+    }
+
+    fun clearWidgetState(context: Context, appWidgetIds: IntArray) {
+        val editor = prefs(context).edit()
+        appWidgetIds.forEach { editor.remove(KEY_DAY_OFFSET_PREFIX + it) }
+        editor.apply()
+    }
 
     fun currentHeightDp(context: Context, options: Bundle?): Int {
         if (options == null) return 0
@@ -105,26 +141,39 @@ object FullWidgetRemoteViews {
 
         val zoneId = runCatching { ZoneId.of(location.timeZoneId) }.getOrDefault(ZoneId.systemDefault())
         val today = LocalDate.now(zoneId)
+        val dayOffset = getDayOffset(context, appWidgetId)
+        val targetDate = today.plusDays(dayOffset.toLong())
+        val isToday = dayOffset == 0
         val nowMillis = System.currentTimeMillis()
 
         val rows = repository.getPrayerTimesForDate(
-            date = today,
+            date = targetDate,
             location = location,
             settings = widgetSettings,
             nowMillis = nowMillis
         )
-        val nextInfo = repository.getNextPrayerInfo(
-            location = location,
-            settings = widgetSettings,
-            nowMillis = nowMillis
-        )
+        val nextPrayerKey = if (isToday) {
+            repository.getNextPrayerInfo(
+                location = location,
+                settings = widgetSettings,
+                nowMillis = nowMillis
+            ).nextPrayer.key
+        } else {
+            null
+        }
 
         val maxVisibleRows = WidgetFormatting.estimateFullVisibleRows(availableHeightDp, rows.size)
-        val scrollIndex = WidgetFormatting.upcomingScrollIndex(
-            rows = rows,
-            nextPrayerKey = nextInfo.nextPrayer.key,
-            maxVisibleRows = maxVisibleRows
-        )
+        val scrollIndex = if (isToday && nextPrayerKey != null) {
+            WidgetFormatting.upcomingScrollIndex(
+                rows = rows,
+                nextPrayerKey = nextPrayerKey,
+                maxVisibleRows = maxVisibleRows,
+                leadingItems = 1,
+                trailingItems = 1
+            )
+        } else {
+            0
+        }
 
         val labelSp = when {
             rows.size <= 6 -> 16f
@@ -145,10 +194,11 @@ object FullWidgetRemoteViews {
         val root = buildRootRemoteViews(
             context = context,
             appWidgetId = appWidgetId,
-            date = today,
+            targetDate = targetDate,
+            isToday = isToday,
             location = location,
             rows = rows,
-            nextPrayerKey = nextInfo.nextPrayer.key,
+            nextPrayerKey = nextPrayerKey,
             customLabels = savedSettings.customLabels,
             labelSp = labelSp,
             timeSp = timeSp,
@@ -163,10 +213,11 @@ object FullWidgetRemoteViews {
     private fun buildRootRemoteViews(
         context: Context,
         appWidgetId: Int,
-        date: LocalDate,
+        targetDate: LocalDate,
+        isToday: Boolean,
         location: GeoLocation,
         rows: List<PrayerRow>,
-        nextPrayerKey: String,
+        nextPrayerKey: String?,
         customLabels: Map<String, String>,
         labelSp: Float,
         timeSp: Float,
@@ -178,10 +229,18 @@ object FullWidgetRemoteViews {
         val vertPadPx = (rowVerticalPaddingDp * density).toInt()
 
         val root = RemoteViews(context.packageName, R.layout.widget_full_root)
-        val dateHeader = PersianCalendarHelper.formatFullDate(date)
+        val dateHeader = PersianCalendarHelper.formatFullDate(targetDate)
         root.setTextViewText(R.id.widget_header_title, "\u200F$dateHeader · ${location.cityName}\u200F")
+        root.setTextColor(
+            R.id.widget_header_title,
+            if (isToday) 0xFF53DBC9.toInt() else 0xFFFFBA38.toInt()
+        )
+        root.setTextViewText(
+            R.id.widget_footer_hint,
+            if (isToday) "مشاهده همه اوقات در برنامه ←" else "بازگشت به امروز: ↻ · مشاهده در برنامه ←"
+        )
 
-        // Launch main app when tapping container, footer, or any list row
+        // Launch main app when tapping container or footer
         val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
         if (launchIntent != null) {
             val launchPendingIntent = PendingIntent.getActivity(
@@ -192,29 +251,55 @@ object FullWidgetRemoteViews {
             )
             root.setOnClickPendingIntent(R.id.widget_full_root, launchPendingIntent)
             root.setOnClickPendingIntent(R.id.widget_footer_hint, launchPendingIntent)
-            root.setPendingIntentTemplate(R.id.widget_prayer_list, launchPendingIntent)
         }
 
-        // Refresh button broadcast
-        val refreshIntent = Intent(context, PrayTimeWidgetReceiver::class.java).apply {
-            action = ACTION_REFRESH
+        // Header buttons: refresh (resets to today), prev day, next day
+        root.setOnClickPendingIntent(
+            R.id.widget_refresh_button,
+            broadcastPendingIntent(context, appWidgetId, ACTION_REFRESH, requestSalt = 1)
+        )
+        root.setOnClickPendingIntent(
+            R.id.widget_prev_day_button,
+            broadcastPendingIntent(context, appWidgetId, ACTION_PREV_DAY, requestSalt = 2)
+        )
+        root.setOnClickPendingIntent(
+            R.id.widget_next_day_button,
+            broadcastPendingIntent(context, appWidgetId, ACTION_NEXT_DAY, requestSalt = 3)
+        )
+
+        // Explicit mutable broadcast template so inline prev/next/open fill-in extras work on API 31+
+        val itemTemplateIntent = Intent(context, PrayTimeWidgetReceiver::class.java).apply {
+            action = ACTION_LIST_ITEM_CLICK
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
         }
-        val refreshPendingIntent = PendingIntent.getBroadcast(
+        val itemTemplatePendingIntent = PendingIntent.getBroadcast(
             context,
-            appWidgetId,
-            refreshIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            appWidgetId * 10 + 4,
+            itemTemplateIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE
         )
-        root.setOnClickPendingIntent(R.id.widget_refresh_button, refreshPendingIntent)
+        root.setPendingIntentTemplate(R.id.widget_prayer_list, itemTemplatePendingIntent)
 
         val itemsBuilder = RemoteViews.RemoteCollectionItems.Builder()
             .setHasStableIds(true)
-            .setViewTypeCount(1)
+            .setViewTypeCount(2)
 
+        // Top inline row: Previous Day
+        val prevDateLabel = PersianCalendarHelper.formatFullDate(targetDate.minusDays(1))
+        val prevRow = RemoteViews(context.packageName, R.layout.widget_nav_row).apply {
+            setTextViewText(R.id.widget_nav_row_text, "\u200F↑ روز قبل · $prevDateLabel\u200F")
+            setOnClickFillInIntent(
+                R.id.widget_nav_row_root,
+                Intent().putExtra(EXTRA_ROW_ACTION, ROW_ACTION_PREV_DAY)
+            )
+        }
+        itemsBuilder.addItem(0L, prevRow)
+
+        // All enabled prayer rows for targetDate
         rows.forEachIndexed { index, row ->
-            val isActive = row.isActive
-            val isNext = row.key == nextPrayerKey
+            val isActive = isToday && row.isActive
+            val isNext = isToday && row.key == nextPrayerKey
+            val isPassed = isToday && row.isPassed
             val label = WidgetFormatting.rtlLabel(
                 WidgetFormatting.fullWidgetLabel(row, customLabels),
                 isNext = isNext
@@ -236,13 +321,13 @@ object FullWidgetRemoteViews {
 
             val timeColor = when {
                 isActive || isNext -> 0xFFFFFFFF.toInt()
-                row.isPassed -> 0xFF66736F.toInt()
+                isPassed -> 0xFF66736F.toInt()
                 else -> 0xFFDEE4E1.toInt()
             }
             val labelColor = when {
                 isActive -> 0xFF73F8E5.toInt()
                 isNext -> 0xFFFFBA38.toInt()
-                row.isPassed -> 0xFF66736F.toInt()
+                isPassed -> 0xFF66736F.toInt()
                 else -> 0xFFDEE4E1.toInt()
             }
 
@@ -254,15 +339,45 @@ object FullWidgetRemoteViews {
             itemView.setTextColor(R.id.widget_prayer_label, labelColor)
             itemView.setTextViewTextSize(R.id.widget_prayer_label, TypedValue.COMPLEX_UNIT_SP, labelSp)
 
-            itemView.setOnClickFillInIntent(R.id.widget_prayer_row_root, Intent())
-            itemsBuilder.addItem(index.toLong(), itemView)
+            itemView.setOnClickFillInIntent(
+                R.id.widget_prayer_row_root,
+                Intent().putExtra(EXTRA_ROW_ACTION, ROW_ACTION_OPEN_APP)
+            )
+            itemsBuilder.addItem((index + 1).toLong(), itemView)
         }
 
-        root.setRemoteAdapter(R.id.widget_prayer_list, itemsBuilder.build())
-        if (scrollIndex > 0) {
-            root.setScrollPosition(R.id.widget_prayer_list, scrollIndex)
+        // Bottom inline row: Next Day
+        val nextDateLabel = PersianCalendarHelper.formatFullDate(targetDate.plusDays(1))
+        val nextRow = RemoteViews(context.packageName, R.layout.widget_nav_row).apply {
+            setTextViewText(R.id.widget_nav_row_text, "\u200F↓ روز بعد · $nextDateLabel\u200F")
+            setOnClickFillInIntent(
+                R.id.widget_nav_row_root,
+                Intent().putExtra(EXTRA_ROW_ACTION, ROW_ACTION_NEXT_DAY)
+            )
         }
+        itemsBuilder.addItem((rows.size + 1).toLong(), nextRow)
+
+        root.setRemoteAdapter(R.id.widget_prayer_list, itemsBuilder.build())
+        root.setScrollPosition(R.id.widget_prayer_list, scrollIndex)
         return root
+    }
+
+    private fun broadcastPendingIntent(
+        context: Context,
+        appWidgetId: Int,
+        action: String,
+        requestSalt: Int
+    ): PendingIntent {
+        val intent = Intent(context, PrayTimeWidgetReceiver::class.java).apply {
+            this.action = action
+            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+        }
+        return PendingIntent.getBroadcast(
+            context,
+            appWidgetId * 10 + requestSalt,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
     }
 
     private fun styledText(text: String, bold: Boolean): CharSequence =

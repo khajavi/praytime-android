@@ -7,7 +7,7 @@
     android:orientation="vertical"
     android:padding="12dp">
 
-    <!-- Header: left refresh button, right Persian date & city -->
+    <!-- Header (LTR): [↻] [‹ next day]   [Persian date · city]   [prev day ›] -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -20,31 +20,66 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/widget_refresh_bg"
+            android:contentDescription="امروز و به‌روزرسانی"
             android:gravity="center"
-            android:paddingStart="8dp"
-            android:paddingTop="3dp"
-            android:paddingEnd="8dp"
-            android:paddingBottom="3dp"
+            android:paddingStart="7dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="7dp"
+            android:paddingBottom="2dp"
             android:text="↻"
             android:textColor="#FF899390"
             android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/widget_next_day_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:background="@drawable/widget_refresh_bg"
+            android:contentDescription="روز بعد"
+            android:gravity="center"
+            android:paddingStart="9dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="2dp"
+            android:text="‹"
+            android:textColor="#FF53DBC9"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
             android:id="@+id/widget_header_title"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
             android:ellipsize="end"
             android:gravity="right|center_vertical"
             android:maxLines="1"
             android:textColor="#FF53DBC9"
-            android:textSize="13sp"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/widget_prev_day_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_refresh_bg"
+            android:contentDescription="روز قبل"
+            android:gravity="center"
+            android:paddingStart="9dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="9dp"
+            android:paddingBottom="2dp"
+            android:text="›"
+            android:textColor="#FF53DBC9"
+            android:textSize="16sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Full scrollable list of all enabled rows (auto-scrolled to active/next prayer) -->
+    <!-- Full scrollable list: prev-day row + all enabled rows + next-day row -->
     <ListView
         android:id="@+id/widget_prayer_list"
         android:layout_width="match_parent"

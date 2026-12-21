@@ -74,25 +74,30 @@ object WidgetFormatting {
      *
      * Note: Android's `AbsListView.smoothScrollToPosition(pos)` (invoked by `setScrollPosition`)
      * scrolls down until `pos` is visible at the **bottom** edge of the viewport, so we target
-     * `nextIndex + (maxVisibleRows / 2)` (clamped to the last row) to center `nextIndex`.
+     * `listNextIndex + ((maxVisibleRows - 1) / 2)` (clamped to the last item) to center it without
+     * overshooting. [leadingItems] accounts for any header rows (e.g. "روز قبل") before [rows].
      * Returns `0` when all rows fit or no scrolling is needed.
      */
     fun upcomingScrollIndex(
         rows: List<PrayerRow>,
         nextPrayerKey: String,
-        maxVisibleRows: Int
+        maxVisibleRows: Int,
+        leadingItems: Int = 0,
+        trailingItems: Int = 0
     ): Int {
-        if (rows.isEmpty() || maxVisibleRows <= 0 || rows.size <= maxVisibleRows) {
+        val totalItems = rows.size + leadingItems + trailingItems
+        if (rows.isEmpty() || maxVisibleRows <= 0 || totalItems <= maxVisibleRows) {
             return 0
         }
-        val nextIndex = rows.indexOfFirst { it.key == nextPrayerKey }
+        val nextIndexInRows = rows.indexOfFirst { it.key == nextPrayerKey }
             .takeIf { it >= 0 }
             ?: rows.indexOfFirst { it.isActive }.takeIf { it >= 0 }
             ?: return 0
 
+        val nextListIndex = nextIndexInRows + leadingItems
         val bottomOffset = ((maxVisibleRows - 1) / 2).coerceAtLeast(0)
-        val targetBottom = (nextIndex + bottomOffset).coerceIn(0, rows.lastIndex)
-        // If even the bottom of the centered window fits in the initial viewport, no scroll needed.
+        val maxListIndex = (totalItems - 1).coerceAtLeast(0)
+        val targetBottom = (nextListIndex + bottomOffset).coerceIn(0, maxListIndex)
         return if (targetBottom < maxVisibleRows) 0 else targetBottom
     }
 }
