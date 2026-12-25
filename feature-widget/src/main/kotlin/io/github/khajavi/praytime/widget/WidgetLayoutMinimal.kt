@@ -48,7 +48,7 @@ fun WidgetLayoutMinimal(
             .background(ColorProvider(Color(0xFF0E1513)))
             .cornerRadius(16.dp)
             .clickable(openMainActivityAction(context))
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+            .padding(horizontal = 12.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center
     ) {
         Row(
@@ -65,6 +65,7 @@ fun WidgetLayoutMinimal(
             ) {
                 Text(
                     text = "↻",
+                    maxLines = 1,
                     style = TextStyle(
                         color = ColorProvider(Color(0xFF899390)),
                         fontSize = 15.sp,
@@ -77,6 +78,7 @@ fun WidgetLayoutMinimal(
 
             Text(
                 text = nextPrayer.timeFormatted,
+                maxLines = 1,
                 style = TextStyle(
                     color = ColorProvider(Color(0xFFFFFFFF)),
                     fontSize = 22.sp,
@@ -92,6 +94,7 @@ fun WidgetLayoutMinimal(
             ) {
                 Text(
                     text = "\u200F$shortName · ${location.cityName}\u200F",
+                    maxLines = 1,
                     style = TextStyle(
                         color = ColorProvider(Color(0xFF73F8E5)),
                         fontSize = 15.sp,
@@ -100,7 +103,8 @@ fun WidgetLayoutMinimal(
                     )
                 )
                 Text(
-                    text = "$remaining مانده",
+                    text = "\u200F$remaining مانده\u200F",
+                    maxLines = 1,
                     style = TextStyle(
                         color = ColorProvider(Color(0xFFFFBA38)),
                         fontSize = 12.sp,

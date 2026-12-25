@@ -10,8 +10,6 @@ import androidx.glance.action.clickable
 import androidx.glance.appwidget.LinearProgressIndicator
 import androidx.glance.appwidget.action.actionRunCallback
 import androidx.glance.appwidget.cornerRadius
-import androidx.glance.appwidget.lazy.LazyColumn
-import androidx.glance.appwidget.lazy.items
 import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
@@ -33,9 +31,9 @@ import io.github.khajavi.praytime.model.NextPrayerInfo
 import io.github.khajavi.praytime.model.PrayerRow
 
 /**
- * 4x2 Standard Card Glance Layout:
- * Adapts column count and font sizes dynamically to the number of rows the user selected
- * for the widget, keeping text large and legible instead of squeezing 6+ columns into one row.
+ * Compact 4x2 Glance Layout (120dp <= height < 170dp):
+ * Renders a crisp hero header, progress indicator, and a single unclipped horizontal row of up to
+ * 4 prayer tiles centered around the upcoming prayer.
  */
 @Composable
 fun WidgetLayoutStandard(
@@ -49,6 +47,13 @@ fun WidgetLayoutStandard(
 ) {
     val nextPrayer = nextInfo.nextPrayer
     val nextShortName = WidgetFormatting.shortLabel(nextPrayer.key, nextPrayer.label, customLabels)
+    val displayRows = WidgetFormatting.compactRowWindow(
+        rows = rows,
+        nextPrayerKey = nextPrayer.key,
+        maxItems = 4
+    )
+    val labelSp = if (displayRows.size <= 3) 12 else 11
+    val timeSp = if (displayRows.size <= 3) 15 else 13
 
     Box(
         modifier = modifier
@@ -56,7 +61,7 @@ fun WidgetLayoutStandard(
             .background(ColorProvider(Color(0xFF0E1513)))
             .cornerRadius(18.dp)
             .clickable(openMainActivityAction(context))
-            .padding(12.dp)
+            .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Column(modifier = GlanceModifier.fillMaxSize()) {
             // Compact RTL Hero Header (left: refresh & city, right: next prayer & time)
@@ -74,6 +79,7 @@ fun WidgetLayoutStandard(
                 ) {
                     Text(
                         text = "↻",
+                        maxLines = 1,
                         style = TextStyle(
                             color = ColorProvider(Color(0xFF899390)),
                             fontSize = 14.sp,
@@ -85,18 +91,20 @@ fun WidgetLayoutStandard(
                 Spacer(modifier = GlanceModifier.width(8.dp))
 
                 Text(
-                    text = location.cityName,
+                    text = "\u200F${location.cityName}\u200F",
+                    maxLines = 1,
                     style = TextStyle(
                         color = ColorProvider(Color(0xFF899390)),
-                        fontSize = 12.sp
+                        fontSize = 11.sp
                     )
                 )
 
                 Text(
-                    text = "${nextPrayer.timeFormatted}  ${WidgetFormatting.rtlLabel(nextShortName)}",
+                    text = "\u200F${nextPrayer.timeFormatted}  $nextShortName\u200F",
+                    maxLines = 1,
                     style = TextStyle(
                         color = ColorProvider(Color(0xFF53DBC9)),
-                        fontSize = 17.sp,
+                        fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.End
                     ),
@@ -104,7 +112,7 @@ fun WidgetLayoutStandard(
                 )
             }
 
-            Spacer(modifier = GlanceModifier.height(6.dp))
+            Spacer(modifier = GlanceModifier.height(5.dp))
 
             LinearProgressIndicator(
                 progress = nextInfo.progressRatio.coerceIn(0f, 1f),
@@ -113,97 +121,25 @@ fun WidgetLayoutStandard(
                 backgroundColor = ColorProvider(Color(0xFF1A2220))
             )
 
-            Spacer(modifier = GlanceModifier.height(8.dp))
+            Spacer(modifier = GlanceModifier.height(6.dp))
 
-            when {
-                rows.size <= 3 -> {
-                    Row(
-                        modifier = GlanceModifier.fillMaxSize(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        rows.reversed().forEach { prayer ->
-                            PrayerTile(
-                                prayer = prayer,
-                                isNext = prayer.key == nextPrayer.key,
-                                labelSp = 14,
-                                timeSp = 19,
-                                customLabels = customLabels,
-                                modifier = GlanceModifier.defaultWeight()
-                            )
-                        }
+            // Single horizontal row centered on the upcoming prayer so tiles never clip vertically
+            Row(
+                modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                displayRows.reversed().forEachIndexed { idx, prayer ->
+                    if (idx > 0) {
+                        Spacer(modifier = GlanceModifier.width(4.dp))
                     }
-                }
-                rows.size == 4 -> {
-                    Row(
-                        modifier = GlanceModifier.fillMaxSize(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        rows.reversed().forEach { prayer ->
-                            PrayerTile(
-                                prayer = prayer,
-                                isNext = prayer.key == nextPrayer.key,
-                                labelSp = 13,
-                                timeSp = 16,
-                                customLabels = customLabels,
-                                modifier = GlanceModifier.defaultWeight()
-                            )
-                        }
-                    }
-                }
-                rows.size <= 8 -> {
-                    val cols = if (rows.size <= 6) 3 else 4
-                    val labelSp = if (cols == 3) 13 else 11
-                    val timeSp = if (cols == 3) 16 else 14
-                    val chunks = rows.chunked(cols)
-
-                    Column(modifier = GlanceModifier.fillMaxSize()) {
-                        chunks.forEachIndexed { idx, rowItems ->
-                            if (idx > 0) {
-                                Spacer(modifier = GlanceModifier.height(4.dp))
-                            }
-                            Row(
-                                modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                repeat(cols - rowItems.size) {
-                                    Spacer(modifier = GlanceModifier.defaultWeight())
-                                }
-                                rowItems.reversed().forEach { prayer ->
-                                    PrayerTile(
-                                        prayer = prayer,
-                                        isNext = prayer.key == nextPrayer.key,
-                                        labelSp = labelSp,
-                                        timeSp = timeSp,
-                                        customLabels = customLabels,
-                                        modifier = GlanceModifier.defaultWeight()
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-                else -> {
-                    val pairs = rows.chunked(2)
-                    LazyColumn(modifier = GlanceModifier.fillMaxSize()) {
-                        items(pairs) { pair ->
-                            Row(
-                                modifier = GlanceModifier.fillMaxWidth().padding(vertical = 2.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (pair.size == 1) {
-                                    Spacer(modifier = GlanceModifier.defaultWeight())
-                                }
-                                pair.reversed().forEach { prayer ->
-                                    CompactInlineItem(
-                                        prayer = prayer,
-                                        isNext = prayer.key == nextPrayer.key,
-                                        customLabels = customLabels,
-                                        modifier = GlanceModifier.defaultWeight().padding(horizontal = 3.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
+                    PrayerTile(
+                        prayer = prayer,
+                        isNext = prayer.key == nextPrayer.key,
+                        labelSp = labelSp,
+                        timeSp = timeSp,
+                        customLabels = customLabels,
+                        modifier = GlanceModifier.defaultWeight()
+                    )
                 }
             }
         }
@@ -234,12 +170,13 @@ private fun PrayerTile(
                     }
                 )
             )
-            .padding(vertical = 4.dp, horizontal = 4.dp),
+            .padding(vertical = 4.dp, horizontal = 3.dp),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = WidgetFormatting.rtlLabel(label, isNext = isNext),
+                maxLines = 1,
                 style = TextStyle(
                     color = ColorProvider(
                         when {
@@ -250,12 +187,14 @@ private fun PrayerTile(
                         }
                     ),
                     fontSize = labelSp.sp,
-                    fontWeight = if (isActive || isNext) FontWeight.Bold else FontWeight.Normal
+                    fontWeight = if (isActive || isNext) FontWeight.Bold else FontWeight.Normal,
+                    textAlign = TextAlign.Center
                 )
             )
-            Spacer(modifier = GlanceModifier.height(2.dp))
+            Spacer(modifier = GlanceModifier.height(1.dp))
             Text(
                 text = prayer.timeFormatted,
+                maxLines = 1,
                 style = TextStyle(
                     color = ColorProvider(
                         when {
@@ -265,68 +204,9 @@ private fun PrayerTile(
                         }
                     ),
                     fontSize = timeSp.sp,
-                    fontWeight = if (isActive || isNext) FontWeight.Bold else FontWeight.Medium
+                    fontWeight = if (isActive || isNext) FontWeight.Bold else FontWeight.Medium,
+                    textAlign = TextAlign.Center
                 )
-            )
-        }
-    }
-}
-
-@Composable
-private fun CompactInlineItem(
-    prayer: PrayerRow,
-    isNext: Boolean,
-    customLabels: Map<String, String> = emptyMap(),
-    modifier: GlanceModifier = GlanceModifier
-) {
-    val isActive = prayer.isActive
-    Box(
-        modifier = modifier
-            .cornerRadius(8.dp)
-            .background(
-                ColorProvider(
-                    when {
-                        isActive -> Color(0xFF005048)
-                        isNext -> Color(0xFF1F2B28)
-                        else -> Color(0xFF161E1C)
-                    }
-                )
-            )
-            .padding(horizontal = 6.dp, vertical = 4.dp)
-    ) {
-        Row(
-            modifier = GlanceModifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = prayer.timeFormatted,
-                style = TextStyle(
-                    color = ColorProvider(
-                        if (isActive || isNext) Color(0xFFFFFFFF) else Color(0xFFDEE4E1)
-                    ),
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Bold
-                )
-            )
-            Spacer(modifier = GlanceModifier.width(6.dp))
-            Text(
-                text = WidgetFormatting.rtlLabel(
-                    WidgetFormatting.shortLabel(prayer.key, prayer.label, customLabels)
-                ),
-                style = TextStyle(
-                    color = ColorProvider(
-                        when {
-                            isActive -> Color(0xFF73F8E5)
-                            isNext -> Color(0xFFFFBA38)
-                            prayer.isPassed -> Color(0xFF5A6663)
-                            else -> Color(0xFFDEE4E1)
-                        }
-                    ),
-                    fontSize = 12.sp,
-                    fontWeight = if (isActive || isNext) FontWeight.Bold else FontWeight.Normal,
-                    textAlign = TextAlign.End
-                ),
-                modifier = GlanceModifier.defaultWeight()
             )
         }
     }

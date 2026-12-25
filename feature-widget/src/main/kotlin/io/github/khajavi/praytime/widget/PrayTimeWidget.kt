@@ -68,7 +68,7 @@ class PrayTimeWidget : GlanceAppWidget() {
             val size = LocalSize.current
 
             when {
-                size.height < 85.dp -> {
+                size.height < 120.dp -> {
                     WidgetLayoutMinimal(
                         context = currentContext,
                         location = location,

@@ -112,6 +112,27 @@ class WidgetFormattingTest {
     }
 
     @Test
+    fun `compactRowWindow centers up to maxItems around next prayer`() {
+        val rows = listOf(
+            row("sobh", isPassed = true),
+            row("pfsbh", isPassed = true),
+            row("zohr", isPassed = true),
+            row("asr27", isPassed = true, isActive = true),
+            row("sunset"),
+            row("maghreb"),
+            row("esha")
+        )
+        val window = WidgetFormatting.compactRowWindow(rows, nextPrayerKey = "sunset", maxItems = 4)
+        assertThat(window.map { it.key }).containsExactly("zohr", "asr27", "sunset", "maghreb").inOrder()
+
+        val endWindow = WidgetFormatting.compactRowWindow(rows, nextPrayerKey = "esha", maxItems = 4)
+        assertThat(endWindow.map { it.key }).containsExactly("asr27", "sunset", "maghreb", "esha").inOrder()
+
+        val startWindow = WidgetFormatting.compactRowWindow(rows, nextPrayerKey = "sobh", maxItems = 4)
+        assertThat(startWindow.map { it.key }).containsExactly("sobh", "pfsbh", "zohr", "asr27").inOrder()
+    }
+
+    @Test
     fun `estimateFullVisibleRows scales with height`() {
         assertThat(WidgetFormatting.estimateFullVisibleRows(availableHeightDp = 200f, totalRows = 7)).isEqualTo(3)
         assertThat(WidgetFormatting.estimateFullVisibleRows(availableHeightDp = 360f, totalRows = 7)).isAtLeast(7)

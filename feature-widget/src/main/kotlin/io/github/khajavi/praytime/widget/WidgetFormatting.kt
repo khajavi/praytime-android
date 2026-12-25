@@ -94,4 +94,26 @@ object WidgetFormatting {
         val targetBottom = (nextIndex + bottomOffset).coerceIn(0, rows.lastIndex)
         return if (targetBottom < maxVisibleRows) 0 else targetBottom
     }
+
+    /**
+     * Selects a contiguous horizontal window of at most [maxItems] rows centered on [nextPrayerKey]
+     * for compact short-height widget banners so tiles stay large, legible, and unclipped.
+     */
+    fun compactRowWindow(
+        rows: List<PrayerRow>,
+        nextPrayerKey: String,
+        maxItems: Int = 4
+    ): List<PrayerRow> {
+        if (rows.isEmpty() || maxItems <= 0 || rows.size <= maxItems) {
+            return rows
+        }
+        val nextIndex = rows.indexOfFirst { it.key == nextPrayerKey }
+            .takeIf { it >= 0 }
+            ?: rows.indexOfFirst { it.isActive }.takeIf { it >= 0 }
+            ?: 0
+        val desiredStart = nextIndex - (maxItems / 2)
+        val maxStart = (rows.size - maxItems).coerceAtLeast(0)
+        val start = desiredStart.coerceIn(0, maxStart)
+        return rows.subList(start, start + maxItems)
+    }
 }
